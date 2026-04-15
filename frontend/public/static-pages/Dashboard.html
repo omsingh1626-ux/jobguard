@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – My Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ════════════════���═════════════════════
+       ROOT & RESET
+    ══════════════════════════════════════ */
+    :root {
+      --ink:          #0a0a0f;
+      --ink-2:        #1a1a2e;
+      --ink-3:        #141428;
+      --sidebar-bg:   #0f0f1a;
+      --sidebar-w:    240px;
+      --surface:      #f5f4f0;
+      --surface-2:    #eceae3;
+      --white:        #ffffff;
+      --muted:        #6b6b78;
+      --muted-light:  rgba(255,255,255,0.45);
+      --border:       rgba(0,0,0,0.08);
+      --border-dark:  rgba(255,255,255,0.07);
+      --accent:       #e8500a;
+      --accent-2:     #2563eb;
+      --green:        #16a34a;
+      --green-bg:     #dcfce7;
+      --red:          #dc2626;
+      --red-bg:       #fee2e2;
+      --amber:        #d97706;
+      --amber-bg:     #fef3c7;
+      --purple:       #7c3aed;
+      --purple-bg:    #f5f3ff;
+      --transition:   0.22s cubic-bezier(0.4,0,0.2,1);
+      --card-shadow:  0 2px 20px rgba(0,0,0,0.06);
+      --radius:       14px;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; height:100%; }
+    body {
+      font-family:'DM Sans', sans-serif;
+      background:var(--surface);
+      color:var(--ink);
+      display:flex; min-height:100vh;
+      overflow-x:hidden;
+    }
+    a { text-decoration:none; color:inherit; }
+    ul { list-style:none; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:var(--surface); }
+    ::-webkit-scrollbar-thumb { background:#ccc; border-radius:3px; }
+
+    /* ══════════════════════════════════════
+       SIDEBAR
+    ══════════════════════════════════════ */
+    .sidebar {
+      width:var(--sidebar-w); flex-shrink:0;
+      background:var(--sidebar-bg);
+      display:flex; flex-direction:column;
+      position:fixed; top:0; left:0; bottom:0;
+      z-index:500; transition:transform var(--transition);
+      overflow-y:auto;
+    }
+    .sidebar-logo {
+      padding:22px 20px 18px;
+      display:flex; align-items:center; gap:10px;
+      border-bottom:1px solid var(--border-dark);
+    }
+    .sb-logo-icon {
+      width:34px; height:34px; border-radius:9px;
+      background:var(--accent); display:flex; align-items:center; justify-content:center;
+      font-size:0.9rem; color:white; flex-shrink:0;
+    }
+    .sb-logo-text { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800; color:white; letter-spacing:-0.02em; }
+
+    .sidebar-user {
+      padding:18px 20px;
+      display:flex; align-items:center; gap:12px;
+      border-bottom:1px solid var(--border-dark);
+    }
+    .sb-avatar {
+      width:40px; height:40px; border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),#f97316);
+      color:white; display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-weight:800; font-size:1rem;
+      flex-shrink:0;
+    }
+    .sb-user-name { font-size:0.875rem; font-weight:700; color:white; }
+    .sb-user-email { font-size:0.72rem; color:var(--muted-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+    .sb-online { width:8px; height:8px; border-radius:50%; background:#22c55e; border:2px solid var(--sidebar-bg); position:absolute; bottom:0; right:0; }
+    .sb-av-wrap { position:relative; }
+
+    .sidebar-section-label {
+      padding:18px 20px 6px;
+      font-size:0.65rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.1em; color:rgba(255,255,255,0.25);
+    }
+
+    .sidebar-nav { padding:0 10px; }
+    .nav-item {
+      display:flex; align-items:center; gap:11px;
+      padding:10px 12px; border-radius:9px; margin-bottom:2px;
+      font-size:0.875rem; font-weight:500; color:rgba(255,255,255,0.5);
+      cursor:pointer; transition:all var(--transition); position:relative;
+    }
+    .nav-item i { width:16px; text-align:center; font-size:0.85rem; flex-shrink:0; }
+    .nav-item:hover { color:white; background:rgba(255,255,255,0.07); }
+    .nav-item.active { color:white; background:rgba(255,255,255,0.1); }
+    .nav-item.active::before {
+      content:''; position:absolute; left:-10px; top:50%; transform:translateY(-50%);
+      width:3px; height:60%; background:var(--accent); border-radius:0 3px 3px 0;
+    }
+    .nav-badge {
+      margin-left:auto; background:var(--accent); color:white;
+      font-size:0.65rem; font-weight:700; padding:2px 7px; border-radius:100px;
+    }
+
+    .sidebar-footer {
+      margin-top:auto; padding:16px 10px;
+      border-top:1px solid var(--border-dark);
+    }
+    .sb-logout {
+      display:flex; align-items:center; gap:11px;
+      padding:10px 12px; border-radius:9px;
+      font-size:0.875rem; font-weight:500; color:rgba(255,255,255,0.4);
+      cursor:pointer; transition:all var(--transition);
+    }
+    .sb-logout:hover { color:#fca5a5; background:rgba(220,38,38,0.12); }
+    .sb-logout i { width:16px; text-align:center; font-size:0.85rem; }
+
+    /* ══════════════════════════════════════
+       MAIN CONTENT AREA
+    ══════════════════════════════════════ */
+    .main-content {
+      margin-left:var(--sidebar-w);
+      flex:1; display:flex; flex-direction:column;
+      min-height:100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background:white; border-bottom:1px solid var(--border);
+      padding:14px 28px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      position:sticky; top:0; z-index:400;
+    }
+    .topbar-left { display:flex; align-items:center; gap:12px; }
+    .mobile-menu-btn { display:none; background:none; border:1px solid var(--border); padding:7px 10px; border-radius:8px; cursor:pointer; color:var(--ink); }
+    .topbar-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:800; letter-spacing:-0.02em; }
+    .topbar-breadcrumb { font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
+    .topbar-breadcrumb span { color:var(--ink); font-weight:500; }
+
+    .topbar-right { display:flex; align-items:center; gap:10px; }
+    .topbar-date { font-size:0.8rem; color:var(--muted); }
+    .notif-btn {
+      width:36px; height:36px; border-radius:9px; background:var(--surface);
+      display:flex; align-items:center; justify-content:center; cursor:pointer;
+      border:1px solid var(--border); position:relative; transition:all var(--transition);
+    }
+    .notif-btn:hover { background:var(--surface-2); }
+    .notif-dot { position:absolute; top:7px; right:7px; width:7px; height:7px; background:var(--red); border-radius:50%; border:2px solid white; }
+
+    /* ── PAGE CONTENT ── */
+    .page-inner { padding:28px; flex:1; }
+
+    /* ══════════════════════════════════════
+       SECTION HEADER
+    ══════════════════════════════════════ */
+    .sec-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+    .sec-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; }
+    .sec-sub { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+    .sec-action { font-size:0.8rem; font-weight:600; color:var(--accent-2); cursor:pointer; display:flex; align-items:center; gap:5px; }
+    .sec-action:hover { text-decoration:underline; }
+
+    /* ══════════════════════════════════════
+       STAT CARDS
+    ══════════════════════════════════════ */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .stat-card {
+      background:white; border:1px solid var(--border); border-radius:var(--radius);
+      padding:20px 22px; position:relative; overflow:hidden; transition:all 0.3s;
+    }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,0.09); }
+    .stat-card::after {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      border-radius:var(--radius) var(--radius) 0 0;
+    }
+    .sc-blue::after   { background:var(--accent-2); }
+    .sc-green::after  { background:var(--green); }
+    .sc-orange::after { background:var(--accent); }
+    .sc-purple::after { background:var(--purple); }
+
+    .stat-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .si-blue   { background:#eff6ff; color:var(--accent-2); }
+    .si-green  { background:var(--green-bg); color:var(--green); }
+    .si-orange { background:#fff7ed; color:var(--accent); }
+    .si-purple { background:var(--purple-bg); color:var(--purple); }
+
+    .stat-trend { display:flex; align-items:center; gap:4px; font-size:0.75rem; font-weight:600; padding:3px 8px; border-radius:100px; }
+    .trend-up   { background:var(--green-bg); color:var(--green); }
+    .trend-down { background:var(--red-bg); color:var(--red); }
+    .trend-neu  { background:var(--surface); color:var(--muted); }
+
+    .stat-value { font-family:'Syne',sans-serif; font-size:1.9rem; font-weight:800; letter-spacing:-0.04em; margin-bottom:4px; }
+    .stat-label { font-size:0.78rem; color:var(--muted); font-weight:500; }
+
+    /* ══════════════════════════════════════
+       CHART CARDS
+    ══════════════════════════════════════ */
+    .charts-row { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:24px; }
+    .chart-card {
+      background:white; border:1px solid var(--border); border-radius:var(--radius);
+      padding:22px; overflow:hidden;
+    }
+    .chart-title { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:800; margin-bottom:4px; }
+    .chart-sub   { font-size:0.78rem; color:var(--muted); margin-bottom:18px; }
+    .chart-wrap  { position:relative; }
+
+    /* Period tabs */
+    .period-tabs { display:flex; gap:3px; background:var(--surface); padding:3px; border-radius:8px; margin-bottom:16px; }
+    .period-tab { padding:5px 12px; border-radius:6px; font-size:0.75rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all var(--transition); }
+    .period-tab.active { background:white; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Legend */
+    .chart-legend { display:flex; gap:16px; margin-top:14px; flex-wrap:wrap; }
+    .legend-item { display:flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--muted); }
+    .legend-dot { width:8px; height:8px; border-radius:50%; }
+
+    /* Donut center */
+    .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+    .donut-val { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; }
+    .donut-lbl { font-size:0.7rem; color:var(--muted); }
+
+    /* ══════════════════════════════════════
+       HISTORY TABLES
+    ══════════════════════════════════════ */
+    .tables-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+    .table-card { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+    .table-card-head { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .tch-left { }
+    .tch-title { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:800; }
+    .tch-sub   { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+    .tch-badge { font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:100px; }
+
+    .data-table { width:100%; border-collapse:collapse; }
+    .data-table th { padding:10px 16px; text-align:left; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--surface); }
+    .data-table td { padding:12px 16px; font-size:0.82rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .data-table tr:last-child td { border-bottom:none; }
+    .data-table tr:hover td { background:#fafaf9; }
+    .data-table .td-name { font-weight:600; color:var(--ink); max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .data-table .td-date { color:var(--muted); font-size:0.78rem; }
+
+    /* Score pill */
+    .score-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:100px; font-size:0.78rem; font-weight:700; }
+    .sp-high   { background:var(--green-bg); color:var(--green); }
+    .sp-medium { background:var(--amber-bg); color:var(--amber); }
+    .sp-low    { background:var(--red-bg);   color:var(--red); }
+
+    /* Status pill */
+    .status-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:100px; font-size:0.78rem; font-weight:700; }
+    .st-safe    { background:var(--green-bg); color:var(--green); }
+    .st-warn    { background:var(--amber-bg); color:var(--amber); }
+    .st-danger  { background:var(--red-bg);   color:var(--red); }
+
+    /* Action btn */
+    .row-action { color:var(--accent-2); font-size:0.75rem; font-weight:600; cursor:pointer; }
+    .row-action:hover { text-decoration:underline; }
+
+    /* Empty state */
+    .empty-state { padding:40px 20px; text-align:center; }
+    .empty-icon { font-size:2rem; color:var(--surface-2); margin-bottom:10px; }
+    .empty-text { font-size:0.875rem; color:var(--muted); }
+
+    /* ══════════════════════════════════════
+       ACTIVITY TIMELINE + SCORE BREAKDOWN
+    ══════════════════════════════════════ */
+    .bottom-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+
+    /* Timeline */
+    .timeline-card { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+    .timeline-head { padding:18px 22px; border-bottom:1px solid var(--border); }
+    .timeline-body { padding:16px 22px; max-height:340px; overflow-y:auto; }
+    .timeline-list { position:relative; }
+    .timeline-list::before { content:''; position:absolute; left:14px; top:0; bottom:0; width:2px; background:var(--border); }
+    .tl-item { display:flex; gap:14px; align-items:flex-start; margin-bottom:20px; position:relative; }
+    .tl-item:last-child { margin-bottom:0; }
+    .tl-dot { width:30px; height:30px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; z-index:1; border:2px solid white; }
+    .tl-resume  { background:#eff6ff; color:var(--accent-2); }
+    .tl-scam    { background:var(--red-bg); color:var(--red); }
+    .tl-job     { background:var(--green-bg); color:var(--green); }
+    .tl-login   { background:var(--purple-bg); color:var(--purple); }
+    .tl-tip     { background:var(--amber-bg); color:var(--amber); }
+    .tl-body { flex:1; }
+    .tl-action { font-size:0.875rem; font-weight:600; color:var(--ink); }
+    .tl-detail { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+    .tl-time { font-size:0.72rem; color:var(--muted); margin-top:4px; display:flex; align-items:center; gap:4px; }
+
+    /* Score breakdown */
+    .breakdown-card { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+    .breakdown-head { padding:18px 22px; border-bottom:1px solid var(--border); }
+    .breakdown-body { padding:16px 22px; }
+    .breakdown-item { margin-bottom:16px; }
+    .breakdown-item:last-child { margin-bottom:0; }
+    .bi-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .bi-label { font-size:0.82rem; font-weight:600; display:flex; align-items:center; gap:7px; }
+    .bi-label i { font-size:0.75rem; }
+    .bi-score { font-size:0.82rem; font-weight:800; }
+    .bi-bar { background:var(--surface); border-radius:100px; height:6px; overflow:hidden; }
+    .bi-fill { height:100%; border-radius:100px; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+    .bi-tip { font-size:0.75rem; color:var(--muted); margin-top:5px; }
+
+    /* ══════════════════════════════════════
+       FULL HISTORY SECTION (Filter + Table)
+    ══════════════════════════════════════ */
+    .full-history-card { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:24px; }
+    .fh-head { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .fh-filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .fh-filter-btn { padding:6px 14px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--muted); background:var(--surface); border:1px solid var(--border); cursor:pointer; transition:all var(--transition); }
+    .fh-filter-btn.active, .fh-filter-btn:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .fh-search { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 12px; }
+    .fh-search input { background:none; border:none; outline:none; font-family:'DM Sans',sans-serif; font-size:0.82rem; color:var(--ink); width:180px; }
+    .fh-search input::placeholder { color:var(--muted); }
+    .fh-search i { color:var(--muted); font-size:0.78rem; }
+
+    .full-table { width:100%; border-collapse:collapse; }
+    .full-table th { padding:11px 18px; text-align:left; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--surface); }
+    .full-table td { padding:13px 18px; font-size:0.84rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .full-table tr:last-child td { border-bottom:none; }
+    .full-table tr:hover td { background:#fafaf9; }
+    .ft-type { display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+    .ft-type.resume { color:var(--accent-2); }
+    .ft-type.scam   { color:var(--red); }
+    .ft-actions { display:flex; gap:8px; align-items:center; }
+    .ft-btn { padding:5px 12px; border-radius:6px; font-size:0.75rem; font-weight:600; cursor:pointer; border:none; transition:all var(--transition); }
+    .ftb-view { background:var(--surface); color:var(--ink); }
+    .ftb-view:hover { background:var(--surface-2); }
+    .ftb-del  { background:var(--red-bg); color:var(--red); }
+    .ftb-del:hover { background:#fecaca; }
+
+    /* Pagination */
+    .pagination { display:flex; align-items:center; justify-content:space-between; padding:14px 22px; border-top:1px solid var(--border); }
+    .page-info { font-size:0.78rem; color:var(--muted); }
+    .page-btns { display:flex; gap:4px; }
+    .page-btn { width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:white; color:var(--ink); transition:all var(--transition); }
+    .page-btn.active { background:var(--ink); color:white; border-color:var(--ink); }
+    .page-btn:hover:not(.active) { background:var(--surface); }
+
+    /* ══════════════════════════════════════
+       MODAL  (View Details)
+    ══════════════════════════════════════ */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9000; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+    @keyframes fadeIn { from{opacity:0;}to{opacity:1;} }
+    .modal-box { background:white; border-radius:18px; width:100%; max-width:620px; max-height:85vh; overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,0.2); animation:modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes modalIn { from{transform:scale(0.96) translateY(12px);}to{transform:scale(1) translateY(0);} }
+    .modal-head { padding:22px 26px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .modal-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; }
+    .modal-close { width:32px; height:32px; border-radius:8px; background:var(--surface); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:var(--muted); transition:all var(--transition); }
+    .modal-close:hover { background:var(--surface-2); color:var(--ink); }
+    .modal-body { padding:22px 26px; }
+    .modal-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+    .modal-row:last-child { border-bottom:none; }
+    .mr-label { font-size:0.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.04em; }
+    .mr-value { font-size:0.875rem; font-weight:600; color:var(--ink); text-align:right; max-width:60%; }
+    .modal-section-title { font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:800; margin:18px 0 10px; }
+
+    /* ══════════════════════════════════════
+       TOAST
+    ══════════════════════════════════════ */
+    #toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:white; padding:12px 16px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; max-width:300px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ══════════════════════════════════════
+       LOADING SKELETON
+    ══════════════════════════════════════ */
+    .skeleton { background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:6px; }
+    @keyframes shimmer { 0%{background-position:200% 0;}100%{background-position:-200% 0;} }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════���═════════ */
+    @media(max-width:1200px) {
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .tables-row { grid-template-columns:1fr; }
+      .bottom-row  { grid-template-columns:1fr; }
+    }
+    @media(max-width:900px) {
+      :root { --sidebar-w:0px; }
+      .sidebar { transform:translateX(-240px); width:240px; }
+      .sidebar.open { transform:translateX(0); box-shadow:0 0 40px rgba(0,0,0,0.4); }
+      .main-content { margin-left:0; }
+      .mobile-menu-btn { display:flex; }
+      .charts-row { grid-template-columns:1fr; }
+    }
+    @media(max-width:640px) {
+      .stats-grid { grid-template-columns:1fr 1fr; }
+      .page-inner { padding:16px; }
+      .topbar { padding:12px 16px; }
+      .fh-filters { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ TOAST ══ -->
+<div id="toast"><span id="toast-icon">✓</span><span id="toast-msg">Done!</span></div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Check Details</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body">Loading…</div>
+  </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sb-logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <span class="sb-logo-text">JobGuard</span>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="sb-av-wrap">
+      <div class="sb-avatar" id="sb-avatar">U</div>
+      <span class="sb-online"></span>
+    </div>
+    <div style="overflow:hidden;">
+      <div class="sb-user-name" id="sb-name">Loading…</div>
+      <div class="sb-user-email" id="sb-email">loading@example.com</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label">Main</div>
+  <nav class="sidebar-nav">
+    <a href="/" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+    <div class="nav-item active" onclick="showSection('overview')"><i class="fa-solid fa-chart-pie"></i> Overview</div>
+    <div class="nav-item" onclick="showSection('resume-history')"><i class="fa-regular fa-file-lines"></i> Resume History <span class="nav-badge" id="sb-resume-count">0</span></div>
+    <div class="nav-item" onclick="showSection('scam-history')"><i class="fa-solid fa-shield-virus"></i> Scam History <span class="nav-badge" id="sb-scam-count">0</span></div>
+    <div class="nav-item" onclick="showSection('all-history')"><i class="fa-solid fa-clock-rotate-left"></i> All Activity</div>
+  </nav>
+
+  <div class="sidebar-section-label">Tools</div>
+  <nav class="sidebar-nav">
+    <a href="/resume-check" target="_top" class="nav-item"><i class="fa-solid fa-magnifying-glass"></i> Analyze Resume</a>
+    <a href="/scam-check" target="_top"   class="nav-item"><i class="fa-solid fa-bug"></i> Check for Scams</a>
+    <a href="/jobs" target="_top"        class="nav-item"><i class="fa-solid fa-briefcase"></i> Job Board</a>
+    <a href="/tips" target="_top"        class="nav-item"><i class="fa-solid fa-lightbulb"></i> Resume Tips</a>
+  </nav>
+
+  <div class="sidebar-section-label">Account</div>
+  <nav class="sidebar-nav">
+    <a href="/profile" target="_top" class="nav-item"><i class="fa-regular fa-user"></i> My Profile</a>
+    <a href="/contact" target="_top" class="nav-item"><i class="fa-solid fa-envelope"></i> Support</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sb-logout" onclick="logoutUser()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main-content">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div>
+        <div class="topbar-title" id="page-title">Overview</div>
+        <div class="topbar-breadcrumb">JobGuard › <span id="page-breadcrumb">Dashboard</span></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbar-date"></div>
+      <div class="notif-btn" onclick="showToast('No new notifications','🔔')">
+        <i class="fa-regular fa-bell" style="font-size:0.9rem;color:var(--muted);"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <a href="/" style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:7px 12px;border-radius:8px;transition:all .2s;"
+         onmouseover="this.style.background='var(--surface-2)'"
+         onmouseout="this.style.background='var(--surface)'">
+        <i class="fa-solid fa-arrow-left" style="font-size:0.7rem;"></i> Back to Site
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE INNER -->
+  <div class="page-inner">
+
+    <!-- ════ OVERVIEW SECTION ════ -->
+    <div id="section-overview">
+
+      <!-- Welcome Banner -->
+      <div style="background:linear-gradient(135deg,var(--ink-2) 0%,#0f1535 100%);border-radius:var(--radius);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative;">
+        <div style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(232,80,10,0.18),transparent 70%);pointer-events:none;"></div>
+        <div>
+          <p style="font-size:0.78rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Welcome back 👋</p>
+          <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:white;letter-spacing:-0.02em;margin-bottom:8px;" id="welcome-name">Loading…</h2>
+          <p style="font-size:0.875rem;color:rgba(255,255,255,0.5);max-width:420px;line-height:1.6;">Here's a summary of all your resume checks, scam detections, and account activity.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap;">
+          <a href="/resume-check" target="_top" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:white;color:var(--ink);border-radius:9px;font-size:0.82rem;font-weight:700;transition:all .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+            <i class="fa-solid fa-file-arrow-up"></i> Analyze Resume
+          </a>
+          <a href="/scam-check" target="_top" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:9px;font-size:0.82rem;font-weight:700;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+            <i class="fa-solid fa-shield-virus"></i> Check Scam
+          </a>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card sc-blue">
+          <div class="stat-top">
+            <div class="stat-icon si-blue"><i class="fa-regular fa-file-lines"></i></div>
+            <span class="stat-trend trend-up" id="trend-resume"><i class="fa-solid fa-arrow-trend-up"></i> +0</span>
+          </div>
+          <div class="stat-value" id="stat-resumes">0</div>
+          <div class="stat-label">Resume Checks</div>
+        </div>
+        <div class="stat-card sc-green">
+          <div class="stat-top">
+            <div class="stat-icon si-green"><i class="fa-solid fa-shield-virus"></i></div>
+            <span class="stat-trend trend-up" id="trend-scam"><i class="fa-solid fa-arrow-trend-up"></i> +0</span>
+          </div>
+          <div class="stat-value" id="stat-scams">0</div>
+          <div class="stat-label">Scam Checks</div>
+        </div>
+        <div class="stat-card sc-orange">
+          <div class="stat-top">
+            <div class="stat-icon si-orange"><i class="fa-solid fa-star"></i></div>
+            <span class="stat-trend trend-neu" id="trend-score"><i class="fa-solid fa-minus"></i> avg</span>
+          </div>
+          <div class="stat-value" id="stat-avg-score">–</div>
+          <div class="stat-label">Avg Resume Score</div>
+        </div>
+        <div class="stat-card sc-purple">
+          <div class="stat-top">
+            <div class="stat-icon si-purple"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <span class="stat-trend trend-down" id="trend-danger"><i class="fa-solid fa-shield"></i> flagged</span>
+          </div>
+          <div class="stat-value" id="stat-scams-flagged">0</div>
+          <div class="stat-label">Scams Detected</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Activity Over Time</div>
+          <div class="chart-sub">Resume & scam checks per week</div>
+          <div class="period-tabs" id="period-tabs">
+            <div class="period-tab active" onclick="switchPeriod('7d',this)">7D</div>
+            <div class="period-tab" onclick="switchPeriod('30d',this)">30D</div>
+            <div class="period-tab" onclick="switchPeriod('all',this)">All</div>
+          </div>
+          <div class="chart-wrap" style="height:220px;">
+            <canvas id="activity-chart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#2563eb;"></div>Resume Checks</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#dc2626;"></div>Scam Checks</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Scam Verdict Split</div>
+          <div class="chart-sub">Results from all scam checks</div>
+          <div class="chart-wrap" style="height:180px;position:relative;">
+            <canvas id="scam-donut"></canvas>
+            <div class="donut-center">
+              <div class="donut-val" id="donut-total">0</div>
+              <div class="donut-lbl">Total Checks</div>
+            </div>
+          </div>
+          <div class="chart-legend" style="justify-content:center;margin-top:18px;">
+            <div class="legend-item"><div class="legend-dot" style="background:#16a34a;"></div>Safe</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#d97706;"></div>Suspicious</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#dc2626;"></div>Dangerous</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent History Row -->
+      <div class="tables-row">
+        <!-- Recent Resume Checks -->
+        <div class="table-card">
+          <div class="table-card-head">
+            <div class="tch-left">
+              <div class="tch-title">Recent Resume Checks</div>
+              <div class="tch-sub">Last 5 analyses</div>
+            </div>
+            <span class="tch-badge" style="background:#eff6ff;color:#1d4ed8;" id="resume-total-badge">0 total</span>
+          </div>
+          <div id="resume-table-container">
+            <div class="empty-state"><div class="empty-icon"><i class="fa-regular fa-file-lines"></i></div><div class="empty-text">No resume checks yet.<br><a href="/resume-check" target="_top" style="color:var(--accent-2);font-weight:600;">Analyze your first resume →</a></div></div>
+          </div>
+        </div>
+
+        <!-- Recent Scam Checks -->
+        <div class="table-card">
+          <div class="table-card-head">
+            <div class="tch-left">
+              <div class="tch-title">Recent Scam Checks</div>
+              <div class="tch-sub">Last 5 checks</div>
+            </div>
+            <span class="tch-badge" style="background:var(--red-bg);color:var(--red);" id="scam-total-badge">0 total</span>
+          </div>
+          <div id="scam-table-container">
+            <div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-shield-virus"></i></div><div class="empty-text">No scam checks yet.<br><a href="/scam-check" target="_top" style="color:var(--accent-2);font-weight:600;">Check a job posting →</a></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Timeline + Score Breakdown -->
+      <div class="bottom-row">
+        <!-- Timeline -->
+        <div class="timeline-card">
+          <div class="timeline-head">
+            <div class="tch-title">Recent Activity</div>
+            <div class="tch-sub">Your last 10 actions on JobGuard</div>
+          </div>
+          <div class="timeline-body">
+            <div class="timeline-list" id="activity-timeline">
+              <div class="tl-item">
+                <div class="tl-dot tl-login"><i class="fa-solid fa-right-to-bracket"></i></div>
+                <div class="tl-body">
+                  <div class="tl-action">Loading activity…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score Breakdown -->
+        <div class="breakdown-card">
+          <div class="breakdown-head">
+            <div class="tch-title">Latest Resume Score Breakdown</div>
+            <div class="tch-sub">Based on your most recent resume analysis</div>
+          </div>
+          <div class="breakdown-body" id="score-breakdown">
+            <div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-chart-bar"></i></div><div class="empty-text">Run a resume check to see your score breakdown.</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════ RESUME HISTORY SECTION ════ -->
+    <div id="section-resume-history" style="display:none;">
+      <div class="full-history-card">
+        <div class="fh-head">
+          <div>
+            <div class="sec-title">📄 Resume Check History</div>
+            <div class="sec-sub">All your resume analyses with scores and details</div>
+          </div>
+          <div class="fh-filters">
+            <div class="fh-filter-btn active" onclick="filterHistory('resume','all',this)">All</div>
+            <div class="fh-filter-btn" onclick="filterHistory('resume','high',this)">High Score (70+)</div>
+            <div class="fh-filter-btn" onclick="filterHistory('resume','medium',this)">Medium (40–70)</div>
+            <div class="fh-filter-btn" onclick="filterHistory('resume','low',this)">Low (&lt;40)</div>
+            <div class="fh-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="resume-search" placeholder="Search resumes…" oninput="searchHistory('resume')">
+            </div>
+          </div>
+        </div>
+        <div id="resume-full-table"></div>
+        <div class="pagination" id="resume-pagination"></div>
+      </div>
+    </div>
+
+    <!-- ════ SCAM HISTORY SECTION ════ -->
+    <div id="section-scam-history" style="display:none;">
+      <div class="full-history-card">
+        <div class="fh-head">
+          <div>
+            <div class="sec-title">🛡 Scam Check History</div>
+            <div class="sec-sub">All your scam detection results</div>
+          </div>
+          <div class="fh-filters">
+            <div class="fh-filter-btn active" onclick="filterHistory('scam','all',this)">All</div>
+            <div class="fh-filter-btn" onclick="filterHistory('scam','safe',this)">✅ Safe</div>
+            <div class="fh-filter-btn" onclick="filterHistory('scam','suspicious',this)">⚠ Suspicious</div>
+            <div class="fh-filter-btn" onclick="filterHistory('scam','dangerous',this)">🚨 Dangerous</div>
+            <div class="fh-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="scam-search" placeholder="Search checks…" oninput="searchHistory('scam')">
+            </div>
+          </div>
+        </div>
+        <div id="scam-full-table"></div>
+        <div class="pagination" id="scam-pagination"></div>
+      </div>
+    </div>
+
+    <!-- ════ ALL ACTIVITY SECTION ════ -->
+    <div id="section-all-history" style="display:none;">
+      <div class="full-history-card">
+        <div class="fh-head">
+          <div>
+            <div class="sec-title">🕐 All Activity</div>
+            <div class="sec-sub">Complete history of everything you've done on JobGuard</div>
+          </div>
+          <div class="fh-filters">
+            <div class="fh-filter-btn active" onclick="filterHistory('all','all',this)">All</div>
+            <div class="fh-filter-btn" onclick="filterHistory('all','resume',this)">Resume Only</div>
+            <div class="fh-filter-btn" onclick="filterHistory('all','scam',this)">Scam Only</div>
+            <div class="fh-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="all-search" placeholder="Search activity…" oninput="searchHistory('all')">
+            </div>
+          </div>
+        </div>
+        <div id="all-full-table"></div>
+        <div class="pagination" id="all-pagination"></div>
+      </div>
+    </div>
+
+  </div><!-- /page-inner -->
+</div><!-- /main-content -->
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  /* ══════════════════════════════════════════════════════
+     CONFIG
+  ══════════════════════════════════════════════════════ */
+  const API = 'http://localhost:5000';
+  const PAGE_SIZE = 8;
+
+  /* ══════════════════════════════════════════════════════
+     STATE
+  ══════════════════════════════════════════════════════ */
+  let state = {
+    user: null,
+    resumeChecks: [],
+    scamChecks:   [],
+    allActivity:  [],
+    charts:       {},
+    filters:      { resume:'all', scam:'all', all:'all' },
+    pages:        { resume:1, scam:1, all:1 },
+    searchQ:      { resume:'', scam:'', all:'' }
+  };
+
+  /* ══════════════════════════════════════════════════════
+     INIT
+  ══════════════════════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Auth guard
+    const email = localStorage.getItem('jobguard_session');
+    const name  = localStorage.getItem('jobguard_name') || 'User';
+    if (!email) { window.location.href = 'Login.html'; return; }
+
+    state.user = { email, name };
+    initUI();
+    setTopbarDate();
+    await loadDashboardData();
+    initCharts();
+    renderAllSections();
+    animateCounters();
+  });
+
+  /* ══════════════════════════════════════════════════════
+     UI SETUP
+  ══════════════════════════════════════════════════════ */
+  function initUI() {
+    const { name, email } = state.user;
+    const initial = name.charAt(0).toUpperCase();
+    document.getElementById('sb-avatar').textContent   = initial;
+    document.getElementById('sb-name').textContent     = name;
+    document.getElementById('sb-email').textContent    = email;
+    document.getElementById('welcome-name').textContent = `Hello, ${name}! 👋`;
+  }
+
+  function setTopbarDate() {
+    const now = new Date();
+    document.getElementById('topbar-date').textContent =
+            now.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     LOAD DATA  (API + LocalStorage fallback)
+  ══════════════════════════════════════════════════════ */
+  async function loadDashboardData() {
+    const email = state.user.email;
+    try {
+      // Try to fetch from backend
+      const [resumeRes, scamRes] = await Promise.all([
+        fetch(`${API}/dashboard/resume-history?email=${encodeURIComponent(email)}`),
+        fetch(`${API}/dashboard/scam-history?email=${encodeURIComponent(email)}`)
+      ]);
+
+      if (resumeRes.ok) state.resumeChecks = (await resumeRes.json()).data || [];
+      if (scamRes.ok)   state.scamChecks   = (await scamRes.json()).data  || [];
+    } catch (err) {
+      // ── FALLBACK: Load from localStorage ──
+      const rLocal = JSON.parse(localStorage.getItem('jg_resume_history') || '[]');
+      const sLocal = JSON.parse(localStorage.getItem('jg_scam_history')   || '[]');
+      state.resumeChecks = rLocal;
+      state.scamChecks   = sLocal;
+
+      // Seed demo data if completely empty
+      if (!rLocal.length && !sLocal.length) seedDemoData();
+    }
+
+    // Build unified activity feed
+    state.allActivity = [
+      ...state.resumeChecks.map(r => ({ ...r, type:'resume' })),
+      ...state.scamChecks.map(s =>   ({ ...s, type:'scam'   }))
+    ].sort((a,b) => new Date(b.date) - new Date(a.date));
+  }
+
+  /* ══════════════════════════════════════════════════════
+     DEMO DATA SEEDER  (when backend is offline + empty)
+  ══════════════════════════════════════════════════════ */
+  function seedDemoData() {
+    const now = Date.now();
+    const daysAgo = d => new Date(now - d*86400000).toISOString();
+
+    state.resumeChecks = [
+      { id:'r1', fileName:'Om_Singh_Resume.pdf',    score:82, keywords:78, formatting:85, experience:80, education:90, date:daysAgo(1),  feedback:'Strong resume. Improve action verbs in experience section.' },
+      { id:'r2', fileName:'Rudra_Frontend_CV.pdf',  score:65, keywords:60, formatting:70, experience:62, education:72, date:daysAgo(5),  feedback:'Add more quantified achievements. Keywords need improvement.' },
+      { id:'r3', fileName:'Parth_ML_Resume.pdf',    score:74, keywords:72, formatting:76, experience:71, education:80, date:daysAgo(9),  feedback:'Good structure. Add certifications and project metrics.' },
+      { id:'r4', fileName:'Parth_Updated_v2.pdf',   score:88, keywords:85, formatting:92, experience:84, education:91, date:daysAgo(14), feedback:'Excellent! Ready to submit. Minor: add LinkedIn URL.' },
+      { id:'r5', fileName:'Om_Backend_Dev.pdf',     score:55, keywords:50, formatting:60, experience:52, education:65, date:daysAgo(21), feedback:'Needs significant improvement in all areas.' },
+      { id:'r6', fileName:'Rudra_Internship.pdf',   score:71, keywords:68, formatting:74, experience:70, education:75, date:daysAgo(30), feedback:'Decent base. Expand experience section with more detail.' },
+    ];
+
+    state.scamChecks = [
+      { id:'s1', jobTitle:'Software Engineer at TCS',          company:'TCS',             status:'safe',       riskScore:5,  redFlags:[],                              date:daysAgo(2),  url:'https://tcs.com/careers' },
+      { id:'s2', jobTitle:'Work From Home - Data Entry Job',   company:'Unknown Corp',    status:'dangerous',  riskScore:92, redFlags:['No company info','Fee required','Generic email'], date:daysAgo(4),  url:'http://datajob-easy.in' },
+      { id:'s3', jobTitle:'Frontend Dev at Infosys',           company:'Infosys',         status:'safe',       riskScore:8,  redFlags:[],                              date:daysAgo(7),  url:'https://infosys.com/jobs' },
+      { id:'s4', jobTitle:'Easy ₹50K/month Part Time',         company:'QuickEarnings.in', status:'dangerous', riskScore:97, redFlags:['Too good to be true','Upfront payment','No interview'], date:daysAgo(10), url:'http://quickearnings.in' },
+      { id:'s5', jobTitle:'React Developer at Wipro',          company:'Wipro',           status:'safe',       riskScore:12, redFlags:[],                              date:daysAgo(15), url:'https://wipro.com' },
+      { id:'s6', jobTitle:'Job at ABC Tech – Urgent Hiring',   company:'ABC Tech',        status:'suspicious', riskScore:55, redFlags:['Vague description','Free email domain'], date:daysAgo(18), url:'abctech.jobs@gmail.com' },
+      { id:'s7', jobTitle:'ML Intern at Google',               company:'Google India',    status:'safe',       riskScore:7,  redFlags:[],                              date:daysAgo(25), url:'https://careers.google.com' },
+    ];
+
+    // Save to localStorage
+    localStorage.setItem('jg_resume_history', JSON.stringify(state.resumeChecks));
+    localStorage.setItem('jg_scam_history',   JSON.stringify(state.scamChecks));
+
+    showToast('Demo data loaded (backend offline)', '📊');
+  }
+
+  /* ══════════════════════════════════════════════════════
+     RENDER ALL
+  ══════════════════════════════════════════════════════ */
+  function renderAllSections() {
+    updateStatCards();
+    renderResumeTable('recent');
+    renderScamTable('recent');
+    renderTimeline();
+    renderScoreBreakdown();
+    renderFullResumeHistory();
+    renderFullScamHistory();
+    renderAllHistory();
+    updateSidebarBadges();
+  }
+
+  /* ── STAT CARDS ── */
+  function updateStatCards() {
+    const rLen   = state.resumeChecks.length;
+    const sLen   = state.scamChecks.length;
+    const danger = state.scamChecks.filter(s => s.status === 'dangerous').length;
+    const avgScore = rLen
+            ? Math.round(state.resumeChecks.reduce((a,r) => a + (r.score||0), 0) / rLen)
+            : null;
+
+    document.getElementById('stat-resumes').textContent = rLen;
+    document.getElementById('stat-scams').textContent   = sLen;
+    document.getElementById('stat-avg-score').textContent = avgScore !== null ? avgScore + '%' : '–';
+    document.getElementById('stat-scams-flagged').textContent = danger;
+
+    document.getElementById('resume-total-badge').textContent = rLen + ' total';
+    document.getElementById('scam-total-badge').textContent   = sLen + ' total';
+    document.getElementById('donut-total').textContent        = sLen;
+    document.getElementById('sb-resume-count').textContent    = rLen;
+    document.getElementById('sb-scam-count').textContent      = sLen;
+
+    // Trend labels
+    const thisWeek = d => new Date(d.date) > new Date(Date.now() - 7*86400000);
+    document.getElementById('trend-resume').innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> +${state.resumeChecks.filter(thisWeek).length} wk`;
+    document.getElementById('trend-scam').innerHTML   = `<i class="fa-solid fa-arrow-trend-up"></i> +${state.scamChecks.filter(thisWeek).length} wk`;
+    if (avgScore !== null) document.getElementById('trend-score').innerHTML = avgScore >= 70 ? `<i class="fa-solid fa-arrow-up"></i> Good` : `<i class="fa-solid fa-arrow-down"></i> Low`;
+    document.getElementById('trend-danger').innerHTML = `<i class="fa-solid fa-shield"></i> ${danger} flagged`;
+  }
+
+  /* ── COUNTER ANIMATION ── */
+  function animateCounters() {
+    document.querySelectorAll('.stat-value').forEach(el => {
+      const target = parseInt(el.textContent) || 0;
+      if (!target) return;
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 30));
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = el.id === 'stat-avg-score' ? current + '%' : current;
+        if (current >= target) clearInterval(timer);
+      }, 40);
+    });
+  }
+
+  /* ── RECENT RESUME TABLE ── */
+  function renderResumeTable(mode) {
+    const container = document.getElementById('resume-table-container');
+    const data = state.resumeChecks.slice(0, mode === 'recent' ? 5 : undefined);
+    if (!data.length) { container.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fa-regular fa-file-lines"></i></div><div class="empty-text">No resume checks yet.<br><a href="/resume-check" target="_top" style="color:var(--accent-2);font-weight:600;">Analyze your first resume →</a></div></div>`; return; }
+
+    container.innerHTML = `<table class="data-table">
+        <thead><tr><th>File</th><th>Score</th><th>Keywords</th><th>Date</th><th></th></tr></thead>
+        <tbody>${data.map(r => `
+        <tr>
+            <td><div class="td-name" title="${r.fileName}"><i class="fa-regular fa-file-pdf" style="color:#dc2626;margin-right:6px;"></i>${r.fileName}</div></td>
+            <td>${scorePill(r.score)}</td>
+            <td><span style="font-size:0.8rem;font-weight:600;color:var(--muted);">${r.keywords||'–'}%</span></td>
+            <td class="td-date">${fmtDate(r.date)}</td>
+            <td><span class="row-action" onclick="viewResumeDetail('${r.id}')">View →</span></td>
+        </tr>`).join('')}
+        </tbody></table>`;
+  }
+
+  /* ── RECENT SCAM TABLE ── */
+  function renderScamTable(mode) {
+    const container = document.getElementById('scam-table-container');
+    const data = state.scamChecks.slice(0, mode === 'recent' ? 5 : undefined);
+    if (!data.length) { container.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-shield-virus"></i></div><div class="empty-text">No scam checks yet.<br><a href="/scam-check" target="_top" style="color:var(--accent-2);font-weight:600;">Check a job posting →</a></div></div>`; return; }
+
+    container.innerHTML = `<table class="data-table">
+        <thead><tr><th>Job Title</th><th>Status</th><th>Risk</th><th>Date</th><th></th></tr></thead>
+        <tbody>${data.map(s => `
+        <tr>
+            <td><div class="td-name" title="${s.jobTitle}">${s.jobTitle}</div></td>
+            <td>${statusPill(s.status)}</td>
+            <td><span style="font-size:0.8rem;font-weight:700;color:${s.riskScore>=70?'var(--red)':s.riskScore>=40?'var(--amber)':'var(--green)'};">${s.riskScore}%</span></td>
+            <td class="td-date">${fmtDate(s.date)}</td>
+            <td><span class="row-action" onclick="viewScamDetail('${s.id}')">View →</span></td>
+        </tr>`).join('')}
+        </tbody></table>`;
+  }
+
+  /* ── ACTIVITY TIMELINE ── */
+  function renderTimeline() {
+    const tl     = document.getElementById('activity-timeline');
+    const events = state.allActivity.slice(0, 12);
+    if (!events.length) { tl.innerHTML = `<div class="empty-state"><div class="empty-text">No activity yet.</div></div>`; return; }
+
+    tl.innerHTML = events.map(ev => {
+      const isResume = ev.type === 'resume';
+      const icon = isResume ? 'fa-file-lines' : 'fa-shield-virus';
+      const cls  = isResume ? 'tl-resume' : (ev.status === 'dangerous' ? 'tl-scam' : 'tl-job');
+      const label = isResume ? `Resume analyzed: <strong>${ev.fileName}</strong>` : `Scam check: <strong>${ev.jobTitle}</strong>`;
+      const detail = isResume ? `Score: ${ev.score}% · Keywords: ${ev.keywords||'–'}%` : `Status: ${ev.status} · Risk: ${ev.riskScore}%`;
+      return `<div class="tl-item">
+            <div class="tl-dot ${cls}"><i class="fa-regular ${icon}"></i></div>
+            <div class="tl-body">
+                <div class="tl-action">${label}</div>
+                <div class="tl-detail">${detail}</div>
+                <div class="tl-time"><i class="fa-regular fa-clock"></i>${fmtDate(ev.date)}</div>
+            </div>
+        </div>`;
+    }).join('');
+  }
+
+  /* ── SCORE BREAKDOWN ── */
+  function renderScoreBreakdown() {
+    const container = document.getElementById('score-breakdown');
+    const latest = state.resumeChecks[0];
+    if (!latest) return;
+
+    const factors = [
+      { label:'Overall Score',  icon:'fa-star',        val:latest.score,       color:'#2563eb' },
+      { label:'Keywords',       icon:'fa-key',         val:latest.keywords||0, color:'#16a34a' },
+      { label:'Formatting',     icon:'fa-align-left',  val:latest.formatting||0,color:'#d97706' },
+      { label:'Experience',     icon:'fa-briefcase',   val:latest.experience||0,color:'#7c3aed' },
+      { label:'Education',      icon:'fa-graduation-cap',val:latest.education||0,color:'#e8500a' },
+    ];
+
+    container.innerHTML = factors.map(f => {
+      const level = f.val >= 70 ? 'var(--green)' : f.val >= 40 ? 'var(--amber)' : 'var(--red)';
+      return `<div class="breakdown-item">
+            <div class="bi-top">
+                <div class="bi-label"><i class="fa-solid ${f.icon}" style="color:${f.color};"></i>${f.label}</div>
+                <div class="bi-score" style="color:${level};">${f.val}%</div>
+            </div>
+            <div class="bi-bar"><div class="bi-fill" data-w="${f.val}" style="background:${f.color};width:0;"></div></div>
+        </div>`;
+    }).join('') + `<div class="bi-tip" style="margin-top:12px;">📄 Based on: <strong>${latest.fileName}</strong><br><em>${latest.feedback||''}</em></div>`;
+
+    // Animate bars
+    setTimeout(() => {
+      container.querySelectorAll('.bi-fill').forEach(b => {
+        b.style.width = b.dataset.w + '%';
+      });
+    }, 200);
+  }
+
+  /* ── FULL HISTORY TABLE (Resume) ── */
+  function renderFullResumeHistory() {
+    const container = document.getElementById('resume-full-table');
+    const pag = document.getElementById('resume-pagination');
+    let data = state.resumeChecks;
+
+    // filter
+    if (state.filters.resume === 'high')   data = data.filter(r => r.score >= 70);
+    if (state.filters.resume === 'medium') data = data.filter(r => r.score >= 40 && r.score < 70);
+    if (state.filters.resume === 'low')    data = data.filter(r => r.score < 40);
+    if (state.searchQ.resume) data = data.filter(r => r.fileName?.toLowerCase().includes(state.searchQ.resume.toLowerCase()));
+
+    const total = data.length;
+    const pg    = state.pages.resume;
+    const slice = data.slice((pg-1)*PAGE_SIZE, pg*PAGE_SIZE);
+
+    if (!slice.length) { container.innerHTML = `<div class="empty-state"><div class="empty-text">No results match your filter.</div></div>`; pag.innerHTML=''; return; }
+
+    container.innerHTML = `<table class="full-table">
+        <thead><tr><th>#</th><th>File Name</th><th>Overall</th><th>Keywords</th><th>Formatting</th><th>Experience</th><th>Education</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>${slice.map((r,i) => `
+        <tr>
+            <td style="color:var(--muted);font-size:0.78rem;">${(pg-1)*PAGE_SIZE+i+1}</td>
+            <td><div class="ft-type resume"><i class="fa-regular fa-file-pdf"></i>${r.fileName}</div></td>
+            <td>${scorePill(r.score)}</td>
+            <td><span style="font-weight:700;font-size:0.82rem;">${r.keywords||'–'}%</span></td>
+            <td><span style="font-weight:700;font-size:0.82rem;">${r.formatting||'–'}%</span></td>
+            <td><span style="font-weight:700;font-size:0.82rem;">${r.experience||'–'}%</span></td>
+            <td><span style="font-weight:700;font-size:0.82rem;">${r.education||'–'}%</span></td>
+            <td style="color:var(--muted);font-size:0.78rem;">${fmtDate(r.date)}</td>
+            <td><div class="ft-actions">
+                <button class="ft-btn ftb-view" onclick="viewResumeDetail('${r.id}')">View</button>
+                <button class="ft-btn ftb-del"  onclick="deleteRecord('resume','${r.id}')">Delete</button>
+            </div></td>
+        </tr>`).join('')}
+        </tbody></table>`;
+    renderPagination('resume', total, pag);
+  }
+
+  /* ── FULL HISTORY TABLE (Scam) ── */
+  function renderFullScamHistory() {
+    const container = document.getElementById('scam-full-table');
+    const pag = document.getElementById('scam-pagination');
+    let data = state.scamChecks;
+
+    if (state.filters.scam !== 'all') data = data.filter(s => s.status === state.filters.scam);
+    if (state.searchQ.scam) data = data.filter(s => (s.jobTitle||'').toLowerCase().includes(state.searchQ.scam.toLowerCase()) || (s.company||'').toLowerCase().includes(state.searchQ.scam.toLowerCase()));
+
+    const total = data.length;
+    const pg    = state.pages.scam;
+    const slice = data.slice((pg-1)*PAGE_SIZE, pg*PAGE_SIZE);
+
+    if (!slice.length) { container.innerHTML = `<div class="empty-state"><div class="empty-text">No results match your filter.</div></div>`; pag.innerHTML=''; return; }
+
+    container.innerHTML = `<table class="full-table">
+        <thead><tr><th>#</th><th>Job Title</th><th>Company</th><th>Status</th><th>Risk Score</th><th>Red Flags</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>${slice.map((s,i) => `
+        <tr>
+            <td style="color:var(--muted);font-size:0.78rem;">${(pg-1)*PAGE_SIZE+i+1}</td>
+            <td><div class="ft-type scam"><i class="fa-solid fa-shield-virus"></i>${s.jobTitle}</div></td>
+            <td style="font-size:0.82rem;color:var(--muted);">${s.company||'–'}</td>
+            <td>${statusPill(s.status)}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="background:var(--surface);border-radius:100px;height:5px;width:70px;overflow:hidden;"><div style="height:100%;width:${s.riskScore}%;background:${s.riskScore>=70?'var(--red)':s.riskScore>=40?'var(--amber)':'var(--green)'};border-radius:100px;"></div></div>
+                    <span style="font-size:0.78rem;font-weight:700;color:${s.riskScore>=70?'var(--red)':s.riskScore>=40?'var(--amber)':'var(--green)'};">${s.riskScore}%</span>
+                </div>
+            </td>
+            <td><span style="font-size:0.78rem;color:var(--muted);">${(s.redFlags||[]).length} flags</span></td>
+            <td style="color:var(--muted);font-size:0.78rem;">${fmtDate(s.date)}</td>
+            <td><div class="ft-actions">
+                <button class="ft-btn ftb-view" onclick="viewScamDetail('${s.id}')">View</button>
+                <button class="ft-btn ftb-del"  onclick="deleteRecord('scam','${s.id}')">Delete</button>
+            </div></td>
+        </tr>`).join('')}
+        </tbody></table>`;
+    renderPagination('scam', total, pag);
+  }
+
+  /* ── ALL ACTIVITY TABLE ── */
+  function renderAllHistory() {
+    const container = document.getElementById('all-full-table');
+    const pag = document.getElementById('all-pagination');
+    let data = state.allActivity;
+
+    if (state.filters.all === 'resume') data = data.filter(d => d.type === 'resume');
+    if (state.filters.all === 'scam')   data = data.filter(d => d.type === 'scam');
+    if (state.searchQ.all) data = data.filter(d => (d.fileName||d.jobTitle||'').toLowerCase().includes(state.searchQ.all.toLowerCase()));
+
+    const total = data.length;
+    const pg    = state.pages.all;
+    const slice = data.slice((pg-1)*PAGE_SIZE, pg*PAGE_SIZE);
+
+    if (!slice.length) { container.innerHTML = `<div class="empty-state"><div class="empty-text">No activity found.</div></div>`; pag.innerHTML=''; return; }
+
+    container.innerHTML = `<table class="full-table">
+        <thead><tr><th>#</th><th>Type</th><th>Title / File</th><th>Result</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>${slice.map((d,i) => {
+      const isResume = d.type === 'resume';
+      const title  = isResume ? d.fileName : d.jobTitle;
+      const result = isResume ? scorePill(d.score) : statusPill(d.status);
+      const btnId  = isResume ? `viewResumeDetail('${d.id}')` : `viewScamDetail('${d.id}')`;
+      const delType = isResume ? 'resume' : 'scam';
+      return `<tr>
+                <td style="color:var(--muted);font-size:0.78rem;">${(pg-1)*PAGE_SIZE+i+1}</td>
+                <td><span class="ft-type ${d.type}"><i class="fa-solid ${isResume?'fa-file-lines':'fa-shield-virus'}"></i>${isResume?'Resume':'Scam'}</span></td>
+                <td style="font-size:0.84rem;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${title}">${title}</td>
+                <td>${result}</td>
+                <td style="color:var(--muted);font-size:0.78rem;">${fmtDate(d.date)}</td>
+                <td><div class="ft-actions">
+                    <button class="ft-btn ftb-view" onclick="${btnId}">View</button>
+                    <button class="ft-btn ftb-del"  onclick="deleteRecord('${delType}','${d.id}')">Delete</button>
+                </div></td>
+            </tr>`;
+    }).join('')}
+        </tbody></table>`;
+    renderPagination('all', total, pag);
+  }
+
+  /* ── PAGINATION ── */
+  function renderPagination(key, total, container) {
+    const pages = Math.ceil(total / PAGE_SIZE);
+    const cur   = state.pages[key];
+    if (pages <= 1) { container.innerHTML = `<div class="page-info">Showing ${total} of ${total}</div>`; return; }
+    const from = (cur-1)*PAGE_SIZE+1, to = Math.min(cur*PAGE_SIZE,total);
+    let btns = '';
+    for (let p = 1; p <= pages; p++) btns += `<div class="page-btn ${p===cur?'active':''}" onclick="goPage('${key}',${p})">${p}</div>`;
+    container.innerHTML = `
+        <div class="page-info">Showing ${from}–${to} of ${total}</div>
+        <div class="page-btns">
+            <div class="page-btn" onclick="goPage('${key}',${Math.max(1,cur-1)})"><i class="fa-solid fa-chevron-left" style="font-size:0.6rem;"></i></div>
+            ${btns}
+            <div class="page-btn" onclick="goPage('${key}',${Math.min(pages,cur+1)})"><i class="fa-solid fa-chevron-right" style="font-size:0.6rem;"></i></div>
+        </div>`;
+  }
+
+  function goPage(key, pg) { state.pages[key] = pg; reRender(key); }
+
+  function reRender(key) {
+    if (key === 'resume') renderFullResumeHistory();
+    if (key === 'scam')   renderFullScamHistory();
+    if (key === 'all')    renderAllHistory();
+  }
+
+  /* ══════════════════════════════════════════════════════
+     CHARTS
+  ══════════════════════════════════════════════════════ */
+  function initCharts() {
+    initActivityChart();
+    initScamDonut();
+  }
+
+  function buildActivityData(period) {
+    const now = Date.now();
+    const days = period === '7d' ? 7 : period === '30d' ? 30 : 60;
+    const labels = [];
+    const rData  = [];
+    const sData  = [];
+
+    for (let i = days - 1; i >= 0; i--) {
+      const day = new Date(now - i*86400000);
+      const key = day.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+      if (period === '30d' && i % 3 !== 0) continue;
+      labels.push(key);
+      const dayStart = new Date(day); dayStart.setHours(0,0,0,0);
+      const dayEnd   = new Date(day); dayEnd.setHours(23,59,59,999);
+      rData.push(state.resumeChecks.filter(r => new Date(r.date) >= dayStart && new Date(r.date) <= dayEnd).length);
+      sData.push(state.scamChecks.filter(s => new Date(s.date) >= dayStart && new Date(s.date) <= dayEnd).length);
+    }
+    return { labels, rData, sData };
+  }
+
+  function initActivityChart() {
+    const ctx = document.getElementById('activity-chart').getContext('2d');
+    const { labels, rData, sData } = buildActivityData('7d');
+    state.charts.activity = new Chart(ctx, {
+      type:'line',
+      data:{
+        labels,
+        datasets:[
+          { label:'Resume Checks', data:rData, borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,0.08)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#2563eb', borderWidth:2 },
+          { label:'Scam Checks',   data:sData, borderColor:'#dc2626', backgroundColor:'rgba(220,38,38,0.06)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#dc2626', borderWidth:2 }
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false }, tooltip:{ mode:'index', intersect:false } },
+        scales:{
+          x:{ grid:{ display:false }, ticks:{ font:{ size:11 }, color:'#9ca3af' } },
+          y:{ grid:{ color:'#f3f4f6' }, ticks:{ font:{ size:11 }, color:'#9ca3af', stepSize:1, precision:0 }, beginAtZero:true }
+        }
+      }
+    });
+  }
+
+  function switchPeriod(period, tab) {
+    document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const { labels, rData, sData } = buildActivityData(period);
+    const chart = state.charts.activity;
+    chart.data.labels              = labels;
+    chart.data.datasets[0].data   = rData;
+    chart.data.datasets[1].data   = sData;
+    chart.update();
+  }
+
+  function initScamDonut() {
+    const ctx = document.getElementById('scam-donut').getContext('2d');
+    const safe  = state.scamChecks.filter(s => s.status === 'safe').length;
+    const susp  = state.scamChecks.filter(s => s.status === 'suspicious').length;
+    const dang  = state.scamChecks.filter(s => s.status === 'dangerous').length;
+    state.charts.donut = new Chart(ctx, {
+      type:'doughnut',
+      data:{
+        labels:['Safe','Suspicious','Dangerous'],
+        datasets:[{ data:[safe||1,susp,dang], backgroundColor:['#16a34a','#d97706','#dc2626'], borderWidth:0, hoverOffset:6 }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false, cutout:'72%',
+        plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed}` } } }
+      }
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     SECTION NAVIGATION
+  ══════════════════════════════════════════════════════ */
+  const sections = { overview:'Overview', 'resume-history':'Resume History', 'scam-history':'Scam History', 'all-history':'All Activity' };
+
+  function showSection(name) {
+    Object.keys(sections).forEach(k => {
+      document.getElementById('section-' + k).style.display = k === name ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('active', n.textContent.trim().startsWith(sections[name]?.split(' ')[0]));
+    });
+    document.getElementById('page-title').textContent       = sections[name] || name;
+    document.getElementById('page-breadcrumb').textContent  = sections[name] || name;
+  }
+
+  /* ══════════════════════════════════════════════════════
+     FILTERS & SEARCH
+  ══════════════════════════════════════════════════════ */
+  function filterHistory(key, value, btn) {
+    state.filters[key] = value;
+    state.pages[key]   = 1;
+    btn.closest('.fh-filters').querySelectorAll('.fh-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    reRender(key);
+  }
+
+  function searchHistory(key) {
+    state.searchQ[key]  = document.getElementById(key + '-search').value;
+    state.pages[key]    = 1;
+    reRender(key);
+  }
+
+  /* ══════════════════════════════════════════════════════
+     VIEW DETAIL MODALS
+  ══════════════════════════════════════════════════════ */
+  function viewResumeDetail(id) {
+    const r = state.resumeChecks.find(r => r.id === id);
+    if (!r) return;
+    document.getElementById('modal-title').textContent = '📄 Resume Analysis — ' + r.fileName;
+    document.getElementById('modal-body').innerHTML = `
+        <div class="modal-row"><span class="mr-label">File Name</span><span class="mr-value">${r.fileName}</span></div>
+        <div class="modal-row"><span class="mr-label">Date Analyzed</span><span class="mr-value">${new Date(r.date).toLocaleString('en-IN')}</span></div>
+        <div class="modal-row"><span class="mr-label">Overall Score</span><span class="mr-value">${scorePill(r.score)}</span></div>
+        <div class="modal-section-title">Score Breakdown</div>
+        <div class="modal-row"><span class="mr-label">Keywords</span><span class="mr-value">${r.keywords||'–'}%</span></div>
+        <div class="modal-row"><span class="mr-label">Formatting</span><span class="mr-value">${r.formatting||'–'}%</span></div>
+        <div class="modal-row"><span class="mr-label">Experience</span><span class="mr-value">${r.experience||'–'}%</span></div>
+        <div class="modal-row"><span class="mr-label">Education</span><span class="mr-value">${r.education||'–'}%</span></div>
+        ${r.feedback ? `<div class="modal-section-title">Feedback</div><div style="padding:14px;background:var(--surface);border-radius:10px;font-size:0.875rem;color:var(--muted);line-height:1.7;">${r.feedback}</div>` : ''}
+        <div style="margin-top:20px;display:flex;gap:10px;">
+            <a href="/resume-check" target="_top" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;background:var(--ink);color:white;border-radius:9px;font-size:0.875rem;font-weight:600;">
+                <i class="fa-solid fa-redo"></i> Re-analyze Resume
+            </a>
+        </div>`;
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  function viewScamDetail(id) {
+    const s = state.scamChecks.find(s => s.id === id);
+    if (!s) return;
+    document.getElementById('modal-title').textContent = '🛡 Scam Check — ' + s.jobTitle;
+    const flagList = (s.redFlags||[]).length
+            ? `<ul style="margin-top:8px;">${s.redFlags.map(f => `<li style="font-size:0.82rem;color:var(--red);padding:4px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-circle-xmark" style="color:var(--red);"></i>${f}</li>`).join('')}</ul>`
+            : `<p style="font-size:0.82rem;color:var(--green);padding:8px 0;">No red flags detected ✓</p>`;
+    document.getElementById('modal-body').innerHTML = `
+        <div class="modal-row"><span class="mr-label">Job Title</span><span class="mr-value">${s.jobTitle}</span></div>
+        <div class="modal-row"><span class="mr-label">Company</span><span class="mr-value">${s.company||'–'}</span></div>
+        <div class="modal-row"><span class="mr-label">Date Checked</span><span class="mr-value">${new Date(s.date).toLocaleString('en-IN')}</span></div>
+        <div class="modal-row"><span class="mr-label">Verdict</span><span class="mr-value">${statusPill(s.status)}</span></div>
+        <div class="modal-row"><span class="mr-label">Risk Score</span><span class="mr-value"><span style="font-size:1rem;font-weight:800;color:${s.riskScore>=70?'var(--red)':s.riskScore>=40?'var(--amber)':'var(--green)'};">${s.riskScore}%</span></span></div>
+        ${s.url ? `<div class="modal-row"><span class="mr-label">URL / Email</span><span class="mr-value" style="word-break:break-all;font-size:0.78rem;">${s.url}</span></div>` : ''}
+        <div class="modal-section-title">Red Flags Detected (${(s.redFlags||[]).length})</div>
+        ${flagList}
+        <div style="margin-top:20px;display:flex;gap:10px;">
+            <a href="/scam-check" target="_top" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;background:var(--ink);color:white;border-radius:9px;font-size:0.875rem;font-weight:600;">
+                <i class="fa-solid fa-shield-virus"></i> Check Another Job
+            </a>
+        </div>`;
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('detail-modal').classList.remove('open'); }
+  document.getElementById('detail-modal').addEventListener('click', e => { if (e.target.id === 'detail-modal') closeModal(); });
+
+  /* ══════════════════════════════════════════════════════
+     DELETE RECORD
+  ══════════════════════════════════════════════════════ */
+  async function deleteRecord(type, id) {
+    if (!confirm('Delete this record? This cannot be undone.')) return;
+    try {
+      const email = state.user.email;
+      await fetch(`${API}/dashboard/${type}/${id}?email=${encodeURIComponent(email)}`, { method:'DELETE' });
+    } catch {}
+
+    if (type === 'resume') {
+      state.resumeChecks = state.resumeChecks.filter(r => r.id !== id);
+      localStorage.setItem('jg_resume_history', JSON.stringify(state.resumeChecks));
+    } else {
+      state.scamChecks = state.scamChecks.filter(s => s.id !== id);
+      localStorage.setItem('jg_scam_history', JSON.stringify(state.scamChecks));
+    }
+
+    state.allActivity = [
+      ...state.resumeChecks.map(r => ({...r,type:'resume'})),
+      ...state.scamChecks.map(s   => ({...s,type:'scam'}))
+    ].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    renderAllSections();
+    updateStatCards();
+    updateCharts();
+    showToast('Record deleted', '🗑');
+  }
+
+  function updateCharts() {
+    if (state.charts.donut) {
+      const safe = state.scamChecks.filter(s => s.status==='safe').length;
+      const susp = state.scamChecks.filter(s => s.status==='suspicious').length;
+      const dang = state.scamChecks.filter(s => s.status==='dangerous').length;
+      state.charts.donut.data.datasets[0].data = [safe||1, susp, dang];
+      state.charts.donut.update();
+      document.getElementById('donut-total').textContent = state.scamChecks.length;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════
+     SIDEBAR BADGES
+  ══════════════════════════════════════════════════════ */
+  function updateSidebarBadges() {
+    document.getElementById('sb-resume-count').textContent = state.resumeChecks.length;
+    document.getElementById('sb-scam-count').textContent   = state.scamChecks.length;
+  }
+
+  /* ══════════════════════════════════════════════════════
+     HELPERS
+  ══════════════════════════════════════════════════════ */
+  function scorePill(score) {
+    const cls = score >= 70 ? 'sp-high' : score >= 40 ? 'sp-medium' : 'sp-low';
+    const icon = score >= 70 ? 'fa-circle-check' : score >= 40 ? 'fa-circle-minus' : 'fa-circle-xmark';
+    return `<span class="score-pill ${cls}"><i class="fa-solid ${icon}"></i>${score}%</span>`;
+  }
+
+  function statusPill(status) {
+    const map = { safe:['st-safe','fa-circle-check','Safe'], suspicious:['st-warn','fa-triangle-exclamation','Suspicious'], dangerous:['st-danger','fa-circle-xmark','Dangerous'] };
+    const [cls,icon,label] = map[status] || ['st-warn','fa-circle-minus','Unknown'];
+    return `<span class="status-pill ${cls}"><i class="fa-solid ${icon}"></i>${label}</span>`;
+  }
+
+  function fmtDate(d) {
+    if (!d) return '–';
+    const date = new Date(d);
+    const diff = Math.floor((Date.now() - date) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    if (diff < 7)  return diff + 'd ago';
+    return date.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════════════════════ */
+  function showToast(msg, icon='✓', dur=3200) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent  = msg;
+    document.getElementById('toast-icon').textContent = icon;
+    t.classList.add('show');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove('show'), dur);
+  }
+
+  /* ══════════════════════════════════════════════════════
+     LOGOUT + MOBILE
+  ══════════════════════════════════════════════════════ */
+  function logoutUser() {
+    localStorage.removeItem('jobguard_session');
+    localStorage.removeItem('jobguard_name');
+    localStorage.removeItem('jobguard_login_time');
+    showToast('Logged out', '👋');
+    setTimeout(() => window.location.href = 'Home.html', 900);
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+</script>
+</body>
+</html>

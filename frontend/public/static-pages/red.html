@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard - Job Recommendations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* --- RESET & VARIABLES (Shared) --- */
+    :root {
+      --primary-dark: #02041b;
+      --bg-light: #f3f4f6;
+      --bg-white: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --accent-black: #000000;
+      --border-color: #e5e7eb;
+      --badge-green-bg: #dcfce7;
+      --badge-green-text: #166534;
+      --badge-blue-bg: #dbeafe;
+      --badge-blue-text: #1e40af;
+      --pill-bg: #f3f4f6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      color: var(--text-main);
+      background-color: var(--bg-white);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* --- BUTTONS --- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-black {
+      background-color: var(--accent-black);
+      color: white;
+      border: 1px solid var(--accent-black);
+    }
+    .btn-black:hover { opacity: 0.9; }
+
+    .btn-apply {
+      background-color: var(--accent-black);
+      color: white;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-apply:hover { opacity: 0.9; }
+
+    /* --- NAVBAR --- */
+    header.navbar {
+      background-color: var(--bg-white);
+      padding: 15px 0;
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .nav-links a:hover { color: var(--accent-black); }
+
+    /* --- MAIN CONTENT: JOBS --- */
+    .page-content {
+      padding: 50px 0 80px 0;
+      flex: 1;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .filter-input {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: #f3f4f6;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      appearance: none; /* Removes default arrow on some browsers */
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23131313%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-position: right .7em top 50%;
+      background-size: .65em auto;
+      cursor: pointer;
+    }
+
+    .filter-input.static {
+      background-image: none;
+      cursor: default;
+      color: var(--text-muted);
+    }
+
+    /* Job Cards List */
+    .jobs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .job-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .job-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transform: translateY(-2px);
+    }
+
+    /* Card Header */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .job-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .job-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .company-name {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .match-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .match-green {
+      background-color: #22c55e; /* Bright green */
+      color: white;
+    }
+
+    .match-blue {
+      background-color: #3b82f6; /* Bright blue */
+      color: white;
+    }
+
+    /* Job Info Grid */
+    .job-info {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-item i {
+      font-size: 1rem;
+      color: #9ca3af;
+    }
+
+    /* Skills Row */
+    .skills-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .skills-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .skill-tag {
+      background-color: var(--pill-bg);
+      color: var(--text-main);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* --- FOOTER (Shared) --- */
+    footer {
+      background-color: var(--bg-light);
+      padding: 60px 0 30px 0;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      margin-top: 15px;
+      max-width: 300px;
+    }
+
+    .footer-col h4 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .footer-col ul li { margin-bottom: 12px; }
+    .footer-col ul li a { color: var(--text-muted); }
+    .footer-col ul li a:hover { color: var(--text-main); }
+
+    .copyright {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 30px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .filter-bar { grid-template-columns: 1fr; }
+      .job-info { grid-template-columns: 1fr 1fr; } /* 2 cols on tablet */
+      .card-header { flex-direction: column; gap: 15px; }
+      .btn-apply { width: 100%; justify-content: center; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .job-info { grid-template-columns: 1fr; } /* 1 col on mobile */
+      .job-title-row { flex-wrap: wrap; }
+      .skills-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-content">
+    <div class="logo">
+      <i class="fa-solid fa-shield-halved"></i> JobGuard
+    </div>
+    <nav class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Resume Check</a>
+      <a href="#">Scam Check</a>
+      <a href="#" style="font-weight: 600;">Jobs</a> <a href="#">Tips</a>
+      <a href="#">Awareness</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <a href="#" class="btn btn-black">Login</a>
+  </div>
+</header>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="page-header">
+      <h1>Job & Internship Recommendations</h1>
+      <p>Discover genuine opportunities matched to your skills</p>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Job Type</label>
+        <select class="filter-input">
+          <option>All Types</option>
+          <option>Full-time</option>
+          <option>Internship</option>
+          <option>Contract</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Location</label>
+        <select class="filter-input">
+          <option>All Locations</option>
+          <option>Remote</option>
+          <option>On-site</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Results</label>
+        <div class="filter-input static">6 jobs found</div>
+      </div>
+    </div>
+
+    <div class="jobs-list">
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">Frontend Developer</h3>
+              <span class="match-badge match-green">95% Match</span>
+            </div>
+            <div class="company-name">TechCorp Inc.</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> Remote</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Full-time</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $80,000 - $120,000</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 2 days ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">Tailwind CSS</span>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">Full Stack Engineer Intern</h3>
+              <span class="match-badge match-blue">88% Match</span>
+            </div>
+            <div class="company-name">StartupXYZ</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> New York, NY</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Internship</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $25/hour</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 1 week ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">MongoDB</span>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">React Developer</h3>
+              <span class="match-badge match-green">92% Match</span>
+            </div>
+            <div class="company-name">Digital Solutions</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> San Francisco, CA</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Contract</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $90,000 - $130,000</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 3 days ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">Redux</span>
+          <span class="skill-tag">GraphQL</span>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">Software Development Intern</h3>
+              <span class="match-badge match-blue">75% Match</span>
+            </div>
+            <div class="company-name">InnovateLabs</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> Remote</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Internship</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $20/hour</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 5 days ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Django</span>
+          <span class="skill-tag">PostgreSQL</span>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">Backend Developer</h3>
+              <span class="match-badge match-blue">82% Match</span>
+            </div>
+            <div class="company-name">CloudTech Solutions</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> Austin, TX</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Full-time</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $95,000 - $140,000</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 1 day ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">AWS</span>
+          <span class="skill-tag">Docker</span>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <div class="job-title-row">
+              <h3 class="job-title">UI/UX Developer</h3>
+              <span class="match-badge match-blue">78% Match</span>
+            </div>
+            <div class="company-name">DesignFirst</div>
+          </div>
+          <a href="#" class="btn-apply">Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="job-info">
+          <div class="info-item"><i class="fa-solid fa-location-dot"></i> Boston, MA</div>
+          <div class="info-item"><i class="fa-solid fa-briefcase"></i> Full-time</div>
+          <div class="info-item"><i class="fa-solid fa-dollar-sign"></i> $75,000 - $110,000</div>
+          <div class="info-item"><i class="fa-regular fa-clock"></i> 4 days ago</div>
+        </div>
+        <div class="skills-row">
+          <span class="skills-label">Required Skills:</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">Figma</span>
+          <span class="skill-tag">CSS</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="logo">
+                    <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+                    JobGuard
+                </div>
+                <p>Your trusted companion for resume checks, scam detection, and genuine job opportunities — built for Indian students & graduates.</p>
+                <div class="footer-social">
+                    <div class="social-btn" title="LinkedIn" onclick="showToast('LinkedIn page coming soon!')"><i class="fa-brands fa-linkedin-in"></i></div>
+                    <div class="social-btn" title="Twitter/X" onclick="showToast('Twitter/X page coming soon!')"><i class="fa-brands fa-x-twitter"></i></div>
+                    <div class="social-btn" title="Instagram" onclick="showToast('Instagram page coming soon!')"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="social-btn" title="GitHub" onclick="showToast('GitHub repo coming soon!')"><i class="fa-brands fa-github"></i></div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>Tools</h5>
+                <ul>
+                    <li><a href="/resume-check" target="_top">Resume Check</a></li>
+                    <li><a href="/scam-check" target="_top">Scam Check</a></li>
+                    <li><a href="/jobs" target="_top">Job Board</a></li>
+                    <li><a href="/tips" target="_top">Resume Tips</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="/about" target="_top">About Us</a></li>
+                    <li><a href="/contact" target="_top">Contact</a></li>
+                    <li><a href="/awareness" target="_top">Scam Awareness</a></li>
+                    <li><a href="#" onclick="showToast('Blog launching soon!');return false;">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Legal</h5>
+                <ul>
+                    <li><a href="#" onclick="showToast('Privacy Policy coming soon!');return false;">Privacy Policy</a></li>
+                    <li><a href="#" onclick="showToast('Terms coming soon!');return false;">Terms of Service</a></li>
+                    <li><a href="#" onclick="showToast('Cookie Policy coming soon!');return false;">Cookie Policy</a></li>
+                    <li><a href="/contact" target="_top">Report an Issue</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 JobGuard. All rights reserved. &nbsp;·&nbsp; A College Project.</p>
+            <div class="footer-badges">
+                <span class="badge">🔒 Secure</span>
+                <span class="badge">✅ Free to Use</span>
+                <span class="badge">🇮🇳 Made in India</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

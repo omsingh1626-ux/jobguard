@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – About Us</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ══════════════════════════════════════
+       ROOT & RESET
+    ══════════════════════════════════════ */
+    :root {
+      --ink:         #0a0a0f;
+      --ink-2:       #1a1a2e;
+      --surface:     #f5f4f0;
+      --surface-2:   #eceae3;
+      --white:       #ffffff;
+      --muted:       #6b6b78;
+      --accent:      #e8500a;
+      --accent-2:    #2563eb;
+      --border:      rgba(0,0,0,0.08);
+      --card-shadow: 0 2px 20px rgba(0,0,0,0.06);
+      --transition:  0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'DM Sans', sans-serif;
+      background:var(--white);
+      color:var(--ink);
+      line-height:1.6;
+      overflow-x:hidden;
+      display:flex; flex-direction:column; min-height:100vh;
+    }
+    a { text-decoration:none; color:inherit; }
+    ul { list-style:none; }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--surface); }
+    ::-webkit-scrollbar-thumb { background:var(--ink); border-radius:3px; }
+
+    /* ══════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════ */
+    header {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      background:rgba(255,255,255,0.92);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);
+      padding:14px 0;
+      transition:box-shadow 0.3s;
+    }
+    header.scrolled { box-shadow:0 4px 30px rgba(0,0,0,0.08); }
+    .nav-inner {
+      max-width:1280px; margin:0 auto; padding:0 32px;
+      display:flex; align-items:center; gap:24px;
+    }
+    .logo {
+      font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800;
+      display:flex; align-items:center; gap:10px;
+      letter-spacing:-0.02em; white-space:nowrap;
+    }
+    .logo-shield {
+      width:32px; height:32px; background:var(--ink); border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-size:0.85rem; flex-shrink:0;
+    }
+    nav.nav-links { display:flex; gap:2px; margin-left:auto; }
+    nav.nav-links a {
+      font-size:0.875rem; font-weight:500; color:var(--muted);
+      padding:7px 11px; border-radius:6px; transition:all var(--transition);
+    }
+    nav.nav-links a:hover,
+    nav.nav-links a.active { color:var(--ink); background:var(--surface); }
+    .nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 20px; border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; cursor:pointer; border:none; transition:all var(--transition); white-space:nowrap; }
+    .btn-primary { background:var(--ink); color:white; }
+    .btn-primary:hover { background:#222; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .btn-ghost { background:transparent; color:var(--ink); border:1px solid var(--border); }
+    .btn-ghost:hover { background:var(--surface); }
+    .btn-xl { padding:14px 28px; font-size:0.95rem; font-weight:600; border-radius:10px; }
+
+    /* Dropdown */
+    .user-profile { position:relative; cursor:pointer; }
+    .avatar { width:36px; height:36px; border-radius:50%; background:var(--ink); color:white; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; text-transform:uppercase; border:2px solid var(--border); transition:border-color 0.2s; }
+    .user-profile:hover .avatar { border-color:var(--accent); }
+    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100%+10px); background:white; border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.12); width:220px; z-index:200; overflow:hidden; }
+    .user-profile:hover .dropdown-menu, .user-profile.is-active .dropdown-menu { display:block; animation:dropIn 0.15s ease; }
+    .dropdown-menu::before { content:""; position:absolute; top:-15px; left:0; right:0; height:15px; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+    .dropdown-header { padding:14px 16px; border-bottom:1px solid var(--border); }
+    .dh-label { font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px; }
+    .dh-email { font-size:0.85rem; font-weight:600; word-break:break-all; }
+    .dropdown-item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:0.875rem; font-weight:500; color:var(--ink); transition:background 0.15s; }
+    .dropdown-item:hover { background:var(--surface); }
+    .dropdown-item i { width:16px; color:var(--muted); font-size:0.8rem; }
+    .dropdown-item.danger { color:#dc2626; }
+    .dropdown-item.danger:hover { background:#fee2e2; }
+    .dropdown-item.danger i { color:#dc2626; }
+    .hidden { display:none !important; }
+
+    /* Mobile menu */
+    .menu-toggle { display:none; background:none; border:1px solid var(--border); padding:8px 11px; border-radius:8px; cursor:pointer; color:var(--ink); font-size:0.9rem; }
+    .mobile-nav { display:none; position:fixed; inset:0; top:65px; background:white; z-index:999; padding:20px 24px; flex-direction:column; gap:4px; border-top:1px solid var(--border); overflow-y:auto; }
+    .mobile-nav.open { display:flex; animation:slideDown 0.2s ease; }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);} }
+    .mobile-nav a { font-size:0.95rem; font-weight:500; padding:11px 14px; border-radius:8px; color:var(--ink); transition:background 0.2s; display:flex; align-items:center; gap:10px; }
+    .mobile-nav a:hover { background:var(--surface); }
+    .mobile-nav-sep { height:1px; background:var(--border); margin:8px 0; }
+
+    /* ══════════════════════════════════════
+       HERO
+    ══════════════════════════════════════ */
+    .page-hero {
+      padding:130px 32px 80px;
+      background:var(--surface);
+      text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .hero-bg-grad {
+      position:absolute; inset:0; pointer-events:none;
+      background:
+              radial-gradient(ellipse 55% 60% at 15% 50%, rgba(232,80,10,0.06) 0%, transparent 70%),
+              radial-gradient(ellipse 45% 55% at 85% 50%, rgba(37,99,235,0.05) 0%, transparent 70%);
+    }
+    .hero-grid-overlay {
+      position:absolute; inset:0; pointer-events:none; opacity:0.3;
+      background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+      background-size:60px 60px;
+      mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);
+    }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      background:white; border:1px solid var(--border); border-radius:100px;
+      padding:6px 16px; font-size:0.8rem; font-weight:500; color:var(--muted);
+      margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    }
+    .hero-eyebrow .dot { width:6px; height:6px; border-radius:50%; background:var(--accent-2); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.3);} }
+    .page-hero h1 {
+      font-family:'Syne',sans-serif; font-size:clamp(2.2rem,4.5vw,3.4rem);
+      font-weight:800; letter-spacing:-0.03em; line-height:1.1;
+      margin-bottom:16px; position:relative;
+    }
+    .page-hero h1 em { font-style:normal; color:var(--accent); }
+    .page-hero .hero-sub {
+      color:var(--muted); font-size:1rem; max-width:540px;
+      margin:0 auto 40px; line-height:1.75; font-weight:300; position:relative;
+    }
+
+    /* Quick nav pills */
+    .quick-nav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .qnav-pill {
+      display:inline-flex; align-items:center; gap:7px;
+      background:white; border:1px solid var(--border); border-radius:100px;
+      padding:8px 18px; font-size:0.82rem; font-weight:600; color:var(--ink);
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+      transition:all var(--transition); cursor:pointer;
+    }
+    .qnav-pill:hover { background:var(--ink); color:white; border-color:var(--ink); transform:translateY(-2px); }
+    .qnav-pill i { font-size:0.75rem; }
+
+    /* ══════════════════════════════════════
+       SECTION HELPERS
+    ══════════════════════════════════════ */
+    .section-wrap { max-width:1100px; margin:0 auto; padding:80px 32px; }
+    .section-wrap.bg-surf { background:var(--surface); }
+    .bg-surface-full { background:var(--surface); }
+    .section-header { text-align:center; margin-bottom:52px; }
+    .section-tag { display:inline-block; background:var(--surface); border:1px solid var(--border); border-radius:100px; padding:5px 14px; font-size:0.75rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+    .bg-surface-full .section-tag { background:white; }
+    .section-title { font-family:'Syne',sans-serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; }
+    .section-sub { color:var(--muted); font-size:0.95rem; margin-top:10px; max-width:500px; margin-left:auto; margin-right:auto; line-height:1.7; }
+
+    /* ══════════════════════════════════════
+       MOTIVATION  (two-col with visual)
+    ══════════════════════════════════════ */
+    .motivation-layout {
+      display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center;
+    }
+    .motivation-text-side {}
+    .motivation-text-side p {
+      font-size:0.95rem; color:var(--muted); line-height:1.85; margin-bottom:18px;
+    }
+    .motivation-text-side p:last-child { margin-bottom:0; }
+    .motivation-text-side p strong { color:var(--ink); font-weight:600; }
+
+    .motivation-visual {
+      background:white; border:1px solid var(--border); border-radius:20px;
+      padding:32px; position:relative; overflow:hidden;
+    }
+    .motivation-visual::before {
+      content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px;
+      border-radius:50%; background:radial-gradient(circle,rgba(232,80,10,0.08),transparent 70%);
+      pointer-events:none;
+    }
+    .mv-stat { text-align:center; padding:20px 0; border-bottom:1px solid var(--border); }
+    .mv-stat:last-child { border-bottom:none; padding-bottom:0; }
+    .mv-stat:first-child { padding-top:0; }
+    .mv-num { font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:800; color:var(--ink); letter-spacing:-0.03em; }
+    .mv-num span { color:var(--accent); }
+    .mv-lbl { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:3px; }
+
+    /* ══════════════════════════════════════
+       PROBLEM STATEMENT  (3 cards)
+    ══════════════════════════════════════ */
+    .problem-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .problem-card {
+      background:white; border:1px solid var(--border); border-radius:16px;
+      padding:28px; position:relative; overflow:hidden; transition:all 0.3s;
+    }
+    .problem-card:hover { transform:translateY(-5px); box-shadow:0 16px 48px rgba(0,0,0,0.1); }
+    .problem-card::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+      background:var(--accent); transform:scaleX(0); transform-origin:left;
+      transition:transform 0.35s ease;
+    }
+    .problem-card:hover::after { transform:scaleX(1); }
+    .problem-icon {
+      width:48px; height:48px; border-radius:12px; margin-bottom:20px;
+      display:flex; align-items:center; justify-content:center; font-size:1.15rem;
+    }
+    .pi-1 { background:#eff6ff; color:var(--accent-2); }
+    .pi-2 { background:#fef2f2; color:#dc2626; }
+    .pi-3 { background:#f0fdf4; color:#16a34a; }
+    .problem-card h3 {
+      font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700;
+      margin-bottom:10px;
+    }
+    .problem-num {
+      position:absolute; top:20px; right:20px;
+      font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800;
+      color:var(--surface-2); letter-spacing:-0.04em; line-height:1;
+      transition:color 0.3s;
+    }
+    .problem-card:hover .problem-num { color:rgba(232,80,10,0.12); }
+    .problem-card p { font-size:0.875rem; color:var(--muted); line-height:1.75; }
+
+    /* ══════════════════════════════════════
+       TECH STACK  (tabbed)
+    ══════════════════════════════════════ */
+    .tech-tabs { display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); padding:4px; border-radius:12px; margin-bottom:28px; width:fit-content; }
+    .tech-tab { padding:8px 20px; border-radius:9px; font-size:0.82rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all var(--transition); white-space:nowrap; }
+    .tech-tab.active { background:white; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    .tech-tab:hover:not(.active) { color:var(--ink); }
+
+    .tech-panel { display:none; animation:fadeUp 0.25s ease; }
+    .tech-panel.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);} }
+
+    .tech-cards { display:flex; flex-wrap:wrap; gap:12px; }
+    .tech-chip {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 18px; border-radius:10px;
+      font-size:0.85rem; font-weight:600; border:1px solid var(--border);
+      transition:all var(--transition); cursor:default;
+    }
+    .tech-chip.dark { background:var(--ink); color:white; border-color:var(--ink); }
+    .tech-chip.dark:hover { background:#222; transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .tech-chip.light { background:white; color:var(--ink); }
+    .tech-chip.light:hover { background:var(--surface); transform:translateY(-2px); }
+    .tech-chip.future { background:var(--surface); color:var(--muted); border-style:dashed; }
+    .tech-chip.future:hover { background:white; color:var(--ink); }
+    .tech-chip i { font-size:0.9rem; }
+
+    /* ══════════════════════════════════════
+       FUTURE SCOPE  (timeline)
+    ══════════════════════════════════════ */
+    .scope-timeline { position:relative; }
+    .scope-timeline::before {
+      content:''; position:absolute; left:23px; top:0; bottom:0;
+      width:2px; background:var(--border);
+    }
+    .scope-item {
+      display:flex; gap:24px; align-items:flex-start;
+      padding-bottom:32px; position:relative;
+    }
+    .scope-item:last-child { padding-bottom:0; }
+    .scope-dot {
+      width:48px; height:48px; border-radius:12px; flex-shrink:0;
+      background:white; border:2px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:800;
+      color:var(--muted); z-index:1; transition:all 0.3s;
+      position:relative;
+    }
+    .scope-item:hover .scope-dot {
+      background:var(--ink); color:white; border-color:var(--ink);
+      box-shadow:0 4px 16px rgba(0,0,0,0.2);
+    }
+    .scope-body {
+      flex:1; background:white; border:1px solid var(--border);
+      border-radius:14px; padding:22px 24px; transition:all 0.3s;
+    }
+    .scope-item:hover .scope-body { box-shadow:0 8px 28px rgba(0,0,0,0.08); transform:translateX(4px); }
+    .scope-body h3 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:6px; }
+    .scope-body p { font-size:0.875rem; color:var(--muted); line-height:1.75; }
+    .scope-tag {
+      display:inline-block; font-size:0.7rem; font-weight:600; padding:2px 8px;
+      border-radius:100px; margin-bottom:8px; letter-spacing:0.04em;
+    }
+    .scope-tag.soon { background:#eff6ff; color:var(--accent-2); }
+    .scope-tag.planned { background:var(--surface); color:var(--muted); }
+    .scope-tag.future { background:#f0fdf4; color:#16a34a; }
+
+    /* ══════════════════════════════════════
+       TEAM  (cards with hover reveal)
+    ══════════════════════════════════════ */
+    .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:32px; }
+
+    .member-card {
+      background:white; border:1px solid var(--border); border-radius:20px;
+      padding:32px 24px; text-align:center; position:relative;
+      overflow:hidden; transition:all 0.35s; cursor:default;
+    }
+    .member-card:hover { transform:translateY(-6px); box-shadow:0 20px 56px rgba(0,0,0,0.12); }
+    .member-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:4px;
+      border-radius:20px 20px 0 0; transform:scaleX(0); transform-origin:left;
+      transition:transform 0.35s ease;
+    }
+    .mc-1::before { background:linear-gradient(90deg,var(--accent),#f97316); }
+    .mc-2::before { background:linear-gradient(90deg,var(--accent-2),#7c3aed); }
+    .mc-3::before { background:linear-gradient(90deg,#16a34a,#0891b2); }
+    .member-card:hover::before { transform:scaleX(1); }
+
+    .member-avatar {
+      width:72px; height:72px; border-radius:50%; margin:0 auto 18px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem;
+      color:white; position:relative; z-index:1;
+      transition:transform 0.3s;
+    }
+    .member-card:hover .member-avatar { transform:scale(1.08); }
+    .av-1 { background:linear-gradient(135deg,var(--accent),#f97316); }
+    .av-2 { background:linear-gradient(135deg,var(--accent-2),#7c3aed); }
+    .av-3 { background:linear-gradient(135deg,#16a34a,#0891b2); }
+
+    .member-name { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:800; margin-bottom:4px; }
+    .member-role { font-size:0.82rem; color:var(--muted); margin-bottom:8px; font-weight:500; }
+    .member-roll {
+      display:inline-block; background:var(--surface); border:1px solid var(--border);
+      border-radius:100px; padding:3px 12px;
+      font-size:0.72rem; color:var(--muted); font-weight:600; letter-spacing:0.03em;
+      margin-bottom:16px;
+    }
+    .member-skills { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+    .skill-tag {
+      font-size:0.72rem; font-weight:600; padding:3px 10px;
+      border-radius:100px; background:var(--surface); color:var(--ink);
+      border:1px solid var(--border); transition:all var(--transition);
+    }
+    .member-card:hover .skill-tag { background:var(--ink); color:white; border-color:var(--ink); }
+
+    /* College info */
+    .college-card {
+      background:var(--ink-2); border-radius:16px; padding:32px;
+      display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center;
+    }
+    .cc-left {}
+    .cc-eyebrow { font-size:0.72rem; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+    .cc-name { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800; color:white; margin-bottom:12px; line-height:1.3; }
+    .cc-details { display:flex; flex-direction:column; gap:8px; }
+    .cc-row { display:flex; align-items:center; gap:10px; }
+    .cc-row i { font-size:0.78rem; color:rgba(255,255,255,0.4); width:14px; }
+    .cc-row span { font-size:0.85rem; color:rgba(255,255,255,0.65); }
+    .cc-right { text-align:center; }
+    .cc-shield-wrap {
+      width:96px; height:96px; border-radius:24px; margin:0 auto 14px;
+      background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.8rem; color:rgba(255,255,255,0.8);
+    }
+    .cc-tagline { font-size:0.82rem; color:rgba(255,255,255,0.4); line-height:1.6; }
+
+    /* ══════════════════════════════════════
+       ACCORDION (FAQ / extra info)
+    ══════════════════════════════════════ */
+    .accordion { display:flex; flex-direction:column; gap:10px; }
+    .acc-item { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:white; }
+    .acc-header {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:18px 22px; cursor:pointer; transition:background var(--transition);
+      user-select:none;
+    }
+    .acc-header:hover { background:var(--surface); }
+    .acc-title { font-family:'Syne',sans-serif; font-size:0.92rem; font-weight:700; }
+    .acc-icon { font-size:0.75rem; color:var(--muted); transition:transform 0.25s ease; }
+    .acc-item.open .acc-icon { transform:rotate(45deg); }
+    .acc-body { max-height:0; overflow:hidden; transition:max-height 0.35s ease; }
+    .acc-body-inner { padding:0 22px 20px; font-size:0.875rem; color:var(--muted); line-height:1.8; }
+
+    /* ═════════════════════════════════���════
+       CTA BANNER
+    ══════════════════════════════════════ */
+    .cta-wrap { padding:0 32px 80px; }
+    .cta-inner { max-width:1100px; margin:0 auto; }
+    .cta-section {
+      background:var(--ink-2); border-radius:20px; padding:72px 60px;
+      text-align:center; position:relative; overflow:hidden; color:white;
+    }
+    .cta-glow { position:absolute; inset:0; background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(232,80,10,0.16) 0%,transparent 70%); pointer-events:none; }
+    .cta-section h2 { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,3.5vw,2.6rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:12px; position:relative; }
+    .cta-section p { color:rgba(255,255,255,0.55); font-size:0.95rem; margin-bottom:36px; position:relative; }
+    .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .btn-cta-white { background:white; color:var(--ink); font-weight:600; }
+    .btn-cta-white:hover { background:var(--surface); transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .btn-cta-outline { background:transparent; color:white; border:1px solid rgba(255,255,255,0.3); }
+    .btn-cta-outline:hover { background:rgba(255,255,255,0.08); }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    footer { background:var(--surface); border-top:1px solid var(--border); padding:64px 32px 32px; margin-top:auto; }
+    .footer-inner { max-width:1280px; margin:0 auto; }
+    .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:56px; }
+    .footer-brand .logo { margin-bottom:14px; }
+    .footer-brand p { font-size:0.875rem; color:var(--muted); line-height:1.75; max-width:280px; }
+    .footer-social { display:flex; gap:10px; margin-top:20px; }
+    .social-btn { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--muted); transition:all 0.2s; cursor:pointer; }
+    .social-btn:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .footer-col h5 { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:18px; color:var(--ink); }
+    .footer-col li { margin-bottom:10px; }
+    .footer-col li a { font-size:0.875rem; color:var(--muted); transition:color 0.2s; }
+    .footer-col li a:hover { color:var(--ink); }
+    .footer-bottom { border-top:1px solid var(--border); padding-top:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-bottom p { font-size:0.8rem; color:var(--muted); }
+    .footer-badges { display:flex; gap:10px; flex-wrap:wrap; }
+    .f-badge { background:white; border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:0.72rem; color:var(--muted); font-weight:500; }
+
+    /* ══════════════════════════════════════
+       REVEAL
+    ══════════════════════════════════════ */
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity 0.55s ease,transform 0.55s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-delay-1 { transition-delay:0.1s; }
+    .reveal-delay-2 { transition-delay:0.2s; }
+    .reveal-delay-3 { transition-delay:0.3s; }
+    .reveal-delay-4 { transition-delay:0.4s; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; max-width:320px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media(max-width:1024px) {
+      .problem-grid { grid-template-columns:1fr 1fr; }
+      .motivation-layout { grid-template-columns:1fr; gap:32px; }
+      .motivation-visual { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+      .mv-stat { border-bottom:none; border-right:1px solid var(--border); padding:16px; }
+      .mv-stat:last-child { border-right:none; }
+      .footer-top { grid-template-columns:1fr 1fr; }
+      .college-card { grid-template-columns:1fr; text-align:left; }
+      .cc-right { display:none; }
+    }
+    @media(max-width:768px) {
+      nav.nav-links { display:none; }
+      .menu-toggle { display:block; }
+      .page-hero { padding:110px 20px 60px; }
+      .section-wrap { padding:56px 20px; }
+      .problem-grid { grid-template-columns:1fr; }
+      .team-grid { grid-template-columns:1fr; }
+      .tech-tabs { flex-wrap:wrap; width:100%; }
+      .cta-section { padding:52px 28px; }
+      .cta-wrap { padding:0 16px 60px; }
+      .footer-top { grid-template-columns:1fr; gap:28px; }
+      .footer-bottom { flex-direction:column; text-align:center; }
+      .scope-timeline::before { display:none; }
+    }
+    @media(max-width:480px) {
+      .quick-nav { flex-direction:column; align-items:center; }
+      .motivation-visual { grid-template-columns:1fr; }
+      .mv-stat { border-right:none; border-bottom:1px solid var(--border); }
+      .mv-stat:last-child { border-bottom:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-icon">��</span><span id="toast-msg">Done!</span></div>
+
+<!-- ══ NAVBAR ══ -->
+<header id="main-header">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      JobGuard
+    </a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/resume-check" target="_top">Resume Check</a>
+      <a href="/scam-check" target="_top">Scam Check</a>
+      <a href="/jobs" target="_top">Jobs</a>
+      <a href="/tips" target="_top">Tips</a>
+      <a href="/awareness" target="_top">Awareness</a>
+      <a href="/about" target="_top" class="active">About</a>
+      <a href="/contact" target="_top">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <!-- <a href="/login" target="_top" id="nav-login-btn" class="btn btn-ghost hidden">Login</a> -->
+      <a href="/login" target="_top" id="nav-signup-btn" class="btn btn-primary hidden">Get Started</a>
+      <div id="nav-user-profile" class="user-profile hidden">
+        <div class="avatar" id="nav-avatar">U</div>
+        <div class="dropdown-menu">
+          <div class="dropdown-header">
+            <div class="dh-label">Signed in as</div>
+            <div class="dh-email" id="dropdown-email">user@example.com</div>
+          </div>
+          <a href="/profile" target="_top" class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="/dashboard" target="_top" class="dropdown-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+          <a href="/admin" target="_top" id="nav-dashboard-link" class="dropdown-item hidden"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
+          <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+          <a href="#" onclick="logoutUser();return false;" class="dropdown-item danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+        <i class="fa-solid fa-bars" id="menu-icon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="/resume-check" target="_top"><i class="fa-regular fa-file-lines"></i> Resume Check</a>
+  <a href="/scam-check" target="_top"><i class="fa-solid fa-shield-virus"></i> Scam Check</a>
+  <a href="/jobs" target="_top"><i class="fa-solid fa-briefcase"></i> Jobs</a>
+  <a href="/tips" target="_top"><i class="fa-solid fa-lightbulb"></i> Tips</a>
+  <a href="/awareness" target="_top"><i class="fa-solid fa-bell"></i> Awareness</a>
+  <a href="/about" target="_top"><i class="fa-solid fa-circle-info"></i> About</a>
+  <a href="/contact" target="_top"><i class="fa-solid fa-envelope"></i> Contact</a>
+  <div class="mobile-nav-sep"></div>
+  <a href="/login" target="_top" id="mobile-action-btn" class="btn btn-primary" style="justify-content:center;">Login / Sign Up</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="page-hero">
+  <div class="hero-bg-grad"></div>
+  <div class="hero-grid-overlay"></div>
+  <div class="hero-eyebrow"><span class="dot"></span> College Project · 2025–2026</div>
+  <h1>Built with purpose.<br><em>Designed to protect.</em></h1>
+  <p class="hero-sub">JobGuard is a student-built platform that combines AI-assisted resume analysis, scam detection, and a verified job board — all for free.</p>
+  <div class="quick-nav">
+    <a href="#motivation" class="qnav-pill"><i class="fa-solid fa-bullseye"></i> Motivation</a>
+    <a href="#problems"   class="qnav-pill"><i class="fa-solid fa-triangle-exclamation"></i> Problems</a>
+    <!-- <a href="#tech"       class="qnav-pill"><i class="fa-solid fa-code"></i> Tech Stack</a> -->
+    <a href="#scope"      class="qnav-pill"><i class="fa-solid fa-rocket"></i> Future Scope</a>
+    <a href="#team"       class="qnav-pill"><i class="fa-solid fa-users"></i> Our Team</a>
+  </div>
+</section>
+
+<!-- ══ MOTIVATION ══ -->
+<section id="motivation">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Why We Built This</div>
+      <h2 class="section-title">Project Motivation</h2>
+      <p class="section-sub">We saw real students losing time, money, and confidence to job scams and bad resumes. So we built the tool we wished existed.</p>
+    </div>
+    <div class="motivation-layout reveal">
+      <div class="motivation-text-side">
+        <p>In today's digital job market, job seekers face two major challenges: creating effective resumes that pass through <strong>Applicant Tracking Systems (ATS)</strong> and avoiding increasingly sophisticated job scams. Our team identified this gap and developed JobGuard as a comprehensive solution.</p>
+        <p>JobGuard was created to empower job seekers with tools to <strong>optimize their resumes</strong>, identify potential scams, and discover genuine job opportunities. By combining resume analysis, scam detection, and job matching in one platform, we aim to make the job search process safer and more effective.</p>
+        <p>As students ourselves, we understand the anxiety of job searching during the final year. Every tool on JobGuard was designed with <strong>freshers and graduates in mind</strong> — completely free, no paywalls, no data selling.</p>
+      </div>
+      <div class="motivation-visual">
+        <div class="mv-stat">
+          <div class="mv-num"><span>73%</span></div>
+          <div class="mv-lbl">Resumes rejected by ATS before human review</div>
+        </div>
+        <div class="mv-stat">
+          <div class="mv-num">1 in <span>4</span></div>
+          <div class="mv-lbl">Freshers targeted by job scams annually</div>
+        </div>
+        <div class="mv-stat">
+          <div class="mv-num"><span>₹3200</span>Cr</div>
+          <div class="mv-lbl">Lost to fake job schemes in India per year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROBLEMS ══ -->
+<section id="problems" class="bg-surface-full">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Problem Statement</div>
+      <h2 class="section-title">Three challenges we solve</h2>
+      <p class="section-sub">Each feature of JobGuard was designed as a direct answer to a real problem freshers face.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal reveal-delay-1">
+        <div class="problem-num">01</div>
+        <div class="problem-icon pi-1"><i class="fa-regular fa-file-lines"></i></div>
+        <h3>Resume Optimization</h3>
+        <p>Many qualified candidates are rejected by ATS before human recruiters even see their resumes. Job seekers lack knowledge of how to optimize for these systems.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-2">
+        <div class="problem-num">02</div>
+        <div class="problem-icon pi-2"><i class="fa-solid fa-shield-virus"></i></div>
+        <h3>Job Scam Detection</h3>
+        <p>Fraudsters are becoming more sophisticated. Identifying fake job postings requires knowledge of red flags that most job seekers simply don't possess.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-3">
+        <div class="problem-num">03</div>
+        <div class="problem-icon pi-3"><i class="fa-solid fa-briefcase"></i></div>
+        <h3>Finding Genuine Opportunities</h3>
+        <p>With thousands of postings available, finding relevant and legitimate opportunities matching one's skills and experience is time-consuming and overwhelming.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TECH STACK ══
+<section id="tech">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Built With</div>
+      <h2 class="section-title">Technologies Used</h2>
+      <p class="section-sub">A modern, production-ready stack chosen for reliability, speed, and developer experience.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="tech-tabs" id="tech-tabs">
+        <div class="tech-tab active" onclick="switchTechTab('frontend',this)">
+          <i class="fa-solid fa-desktop" style="margin-right:6px;"></i>Frontend
+        </div>
+        <div class="tech-tab" onclick="switchTechTab('backend',this)">
+          <i class="fa-solid fa-server" style="margin-right:6px;"></i>Backend
+        </div>
+        <div class="tech-tab" onclick="switchTechTab('ai',this)">
+          <i class="fa-solid fa-brain" style="margin-right:6px;"></i>AI / Future
+        </div>
+      </div>
+
+      <div id="tech-frontend" class="tech-panel active">
+        <div class="tech-cards">
+          <span class="tech-chip dark"><i class="fa-brands fa-html5"></i> HTML5</span>
+          <span class="tech-chip dark"><i class="fa-brands fa-css3-alt"></i> CSS3</span>
+          <span class="tech-chip dark"><i class="fa-brands fa-js"></i> JavaScript ES6+</span>
+          <span class="tech-chip dark"><i class="fa-solid fa-icons"></i> Font Awesome 6</span>
+          <span class="tech-chip light"><i class="fa-brands fa-google"></i> Google Fonts (Syne + DM Sans)</span>
+          <span class="tech-chip light"><i class="fa-solid fa-wand-magic-sparkles"></i> CSS Animations & Transitions</span>
+          <span class="tech-chip light"><i class="fa-solid fa-eye"></i> IntersectionObserver API</span>
+          <span class="tech-chip light"><i class="fa-solid fa-database"></i> LocalStorage Auth</span>
+        </div>
+      </div>
+
+      <div id="tech-backend" class="tech-panel">
+        <div class="tech-cards">
+          <span class="tech-chip dark"><i class="fa-brands fa-node-js"></i> Node.js</span>
+          <span class="tech-chip dark"><i class="fa-solid fa-server"></i> Express.js</span>
+          <span class="tech-chip dark"><i class="fa-solid fa-leaf"></i> MongoDB + Mongoose</span>
+          <span class="tech-chip light"><i class="fa-solid fa-lock"></i> Bcrypt.js (Password Hashing)</span>
+          <span class="tech-chip light"><i class="fa-solid fa-key"></i> JWT Authentication</span>
+          <span class="tech-chip light"><i class="fa-solid fa-shield-halved"></i> CORS & Helmet.js</span>
+          <span class="tech-chip light"><i class="fa-solid fa-plug"></i> REST API Architecture</span>
+        </div>
+      </div>
+
+      <div id="tech-ai" class="tech-panel">
+        <div class="tech-cards">
+          <span class="tech-chip future"><i class="fa-brands fa-python"></i> Python 3</span>
+          <span class="tech-chip future"><i class="fa-solid fa-brain"></i> Natural Language Processing (NLP)</span>
+          <span class="tech-chip future"><i class="fa-solid fa-chart-line"></i> Machine Learning (scikit-learn)</span>
+          <span class="tech-chip future"><i class="fa-solid fa-robot"></i> Transformer Models (BERT)</span>
+          <span class="tech-chip future"><i class="fa-solid fa-flask"></i> Flask / FastAPI</span>
+          <span class="tech-chip future"><i class="fa-solid fa-fire"></i> PyTorch / TensorFlow</span>
+        </div>
+        <p style="margin-top:16px;font-size:0.8rem;color:var(--muted);">
+          <i class="fa-solid fa-circle-info" style="margin-right:5px;color:var(--accent-2);"></i>
+          AI/ML integration is planned for Phase 2. Current scam detection uses rule-based pattern matching.
+        </p>
+      </div>
+    </div>
+  </div>
+</section> -->
+
+<!-- ══ FUTURE SCOPE ══ -->
+<section id="scope" class="bg-surface-full">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">What's Next</div>
+      <h2 class="section-title">Future Scope</h2>
+      <p class="section-sub">JobGuard is just getting started. Here's our roadmap for what comes next.</p>
+    </div>
+    <div class="scope-timeline">
+      <div class="scope-item reveal reveal-delay-1">
+        <div class="scope-dot">01</div>
+        <div class="scope-body">
+          <span class="scope-tag soon">In Progress</span>
+          <h3>Advanced ML Resume Scoring</h3>
+          <p>Implement deep learning models (BERT-based) for more accurate resume scoring, keyword extraction, and role-specific optimization suggestions.</p>
+        </div>
+      </div>
+      <div class="scope-item reveal reveal-delay-2">
+        <div class="scope-dot">02</div>
+        <div class="scope-body">
+          <span class="scope-tag soon">Planned</span>
+          <h3>Real-time Job Scraping</h3>
+          <p>Automatically fetch and analyze job postings from LinkedIn, Naukri, and Indeed. Run each listing through our scam detector before displaying it on the board.</p>
+        </div>
+      </div>
+      <div class="scope-item reveal reveal-delay-3">
+        <div class="scope-dot">03</div>
+        <div class="scope-body">
+          <span class="scope-tag planned">Planned</span>
+          <h3>AI Resume Builder</h3>
+          <p>An integrated tool to create ATS-optimized resumes from scratch, with role-specific templates, auto-suggestions, and export to PDF.</p>
+        </div>
+      </div>
+      <div class="scope-item reveal reveal-delay-4">
+        <div class="scope-dot">04</div>
+        <div class="scope-body">
+          <span class="scope-tag future">Future</span>
+          <h3>Interview Preparation Module</h3>
+          <p>AI-powered mock interview questions based on your resume and target role. Get instant feedback on your answers and confidence score.</p>
+        </div>
+      </div>
+      <div class="scope-item reveal">
+        <div class="scope-dot">05</div>
+        <div class="scope-body">
+          <span class="scope-tag future">Future</span>
+          <h3>Mobile App (Android & iOS)</h3>
+          <p>A native mobile application with push notifications for new verified jobs, scam alerts in your area, and on-the-go resume analysis.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TEAM ══ -->
+<section id="team">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">The People</div>
+      <h2 class="section-title">Meet the Team</h2>
+      <p class="section-sub">Three CSE students from P.P Savani University who turned a classroom problem into a real product.</p>
+    </div>
+
+    <div class="team-grid">
+      <div class="member-card mc-1 reveal reveal-delay-1">
+        <div class="member-avatar av-1">OS</div>
+        <div class="member-name">Om Singh</div>
+        <div class="member-role">Team Lead & Backend Developer</div>
+        <div class="member-roll">23SE02CS004</div>
+        <div class="member-skills">
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">Express</span>
+          <span class="skill-tag">MongoDB</span>
+          <span class="skill-tag">REST API</span>
+        </div>
+      </div>
+      <div class="member-card mc-2 reveal reveal-delay-2">
+        <div class="member-avatar av-2">RH</div>
+        <div class="member-name">Rudra Hingu</div>
+        <div class="member-role">Frontend Developer & UI/UX</div>
+        <div class="member-roll">23SE02CS025</div>
+        <div class="member-skills">
+          <span class="skill-tag">HTML/CSS</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">UI Design</span>
+          <span class="skill-tag">Figma</span>
+        </div>
+      </div>
+      <div class="member-card mc-3 reveal reveal-delay-3">
+        <div class="member-avatar av-3">PS</div>
+        <div class="member-name">Parth Santanpara</div>
+        <div class="member-role">ML Engineer & Data Analyst</div>
+        <div class="member-roll">23SE02CS065</div>
+        <div class="member-skills">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">NLP</span>
+          <span class="skill-tag">ML Models</span>
+          <span class="skill-tag">Data Analysis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- College Card -->
+    <div class="college-card reveal">
+      <div class="cc-left">
+        <div class="cc-eyebrow">Academic Information</div>
+        <div class="cc-name">P.P. Savani University</div>
+        <div class="cc-details">
+          <div class="cc-row"><i class="fa-solid fa-building-columns"></i><span>Department of Computer Science & Engineering</span></div>
+          <div class="cc-row"><i class="fa-solid fa-calendar"></i><span>Academic Year: 2025 – 2026</span></div>
+          <div class="cc-row"><i class="fa-solid fa-user-tie"></i><span>Project Supervisor: Ms. Anjali Nizama</span></div>
+          <div class="cc-row"><i class="fa-solid fa-graduation-cap"></i><span>B.Tech Computer Science & Engineering (SE)</span></div>
+        </div>
+      </div>
+      <div class="cc-right">
+        <div class="cc-shield-wrap"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="cc-tagline">JobGuard · 2026<br>A College Capstone Project</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ACCORDION ══ -->
+<section class="bg-surface-full">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">FAQs</div>
+      <h2 class="section-title">Common Questions</h2>
+      <p class="section-sub">Everything you want to know about JobGuard.</p>
+    </div>
+    <div class="accordion reveal">
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">Is JobGuard completely free to use?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">Yes — 100% free, forever. JobGuard is a college project built to help students. There are no premium tiers, no subscriptions, and no hidden fees. Every feature including resume analysis, scam detection, and the job board is available at no cost.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">Is my resume data safe? Do you store it?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">We do not permanently store your resume content. Resume files are processed in-memory for analysis and the results are returned to you. Only your account information (name and email) is stored in our database with bcrypt encryption. We never sell or share your data.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">How accurate is the scam detection?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">Our current scam detection uses a rule-based pattern matching system with a manually curated database of known red flags, suspicious domains, and deceptive language patterns. It achieves ~94% accuracy on our test dataset. Phase 2 will integrate ML models for improved accuracy. Always use it as one of several verification steps — not the only one.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">Can I contribute to JobGuard or report bugs?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">Absolutely. We welcome feedback, bug reports, and suggestions. Head over to our <a href="/contact" target="_top" style="color:var(--accent);font-weight:600;">Contact page</a> to send us a message. If you're a developer, the project will be open-sourced on GitHub after the academic submission deadline.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <div class="cta-section reveal">
+      <div class="cta-glow"></div>
+      <h2>Ready to job-hunt smarter?</h2>
+      <p>Join thousands of students using JobGuard to stay safe and get hired faster — it's completely free.</p>
+      <div class="cta-btns">
+        <a href="/resume-check" target="_top" class="btn btn-xl btn-cta-white">
+          <i class="fa-regular fa-file-lines"></i> Analyze My Resume
+        </a>
+        <a href="/contact" target="_top" class="btn btn-xl btn-cta-outline">
+          <i class="fa-solid fa-envelope"></i> Get in Touch
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo"><div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>JobGuard</div>
+        <p>Your trusted companion for resume checks, scam detection, and genuine job opportunities — built for Indian students & graduates.</p>
+        <div class="footer-social">
+          <div class="social-btn" onclick="showToast('LinkedIn coming soon!')"><i class="fa-brands fa-linkedin-in"></i></div>
+          <div class="social-btn" onclick="showToast('Twitter/X coming soon!')"><i class="fa-brands fa-x-twitter"></i></div>
+          <div class="social-btn" onclick="showToast('Instagram coming soon!')"><i class="fa-brands fa-instagram"></i></div>
+          <div class="social-btn" onclick="showToast('GitHub coming soon!')"><i class="fa-brands fa-github"></i></div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Tools</h5>
+        <ul>
+          <li><a href="/resume-check" target="_top">Resume Check</a></li>
+          <li><a href="/scam-check" target="_top">Scam Check</a></li>
+          <li><a href="/jobs" target="_top">Job Board</a></li>
+          <li><a href="/tips" target="_top">Resume Tips</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="/about" target="_top">About Us</a></li>
+          <li><a href="/contact" target="_top">Contact</a></li>
+          <li><a href="/awareness" target="_top">Scam Awareness</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#" onclick="showToast('Coming soon!');return false;">Privacy Policy</a></li>
+          <li><a href="#" onclick="showToast('Coming soon!');return false;">Terms of Service</a></li>
+          <li><a href="/contact" target="_top">Report an Issue</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 JobGuard. All rights reserved. &nbsp;·&nbsp; A College Project </p>
+      <div class="footer-badges">
+        <span class="f-badge">🔒 Secure</span>
+        <span class="f-badge">✅ Free to Use</span>
+        <span class="f-badge">🇮🇳 Made in India</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  /* ════════════════════════════════════
+     INIT
+  ════════════════════════════════════ */
+  document.addEventListener("DOMContentLoaded", function () {
+    initNavAuth();
+    initScrollReveal();
+    initScrollHeader();
+    initMobileMenu();
+    initSmoothScrollPills();
+
+    const profileTrigger = document.getElementById("nav-user-profile");
+    if (profileTrigger) {
+      profileTrigger.addEventListener("click", function (e) {
+        this.classList.toggle("is-active"); e.stopPropagation();
+      });
+      document.addEventListener("click", () => profileTrigger.classList.remove("is-active"));
+    }
+  });
+
+  /* ════════════════════════════════════
+     NAV AUTH
+  ════════════════════════════════════ */
+  function initNavAuth() {
+    const loginBtn      = document.getElementById("nav-login-btn");
+    const signupBtn     = document.getElementById("nav-signup-btn");
+    const userProfile   = document.getElementById("nav-user-profile");
+    const avatar        = document.getElementById("nav-avatar");
+    const dropdownEmail = document.getElementById("dropdown-email");
+    const dashboardLink = document.getElementById("nav-dashboard-link");
+    const mobileBtn     = document.getElementById("mobile-action-btn");
+
+    const sessionEmail = localStorage.getItem("jobguard_session");
+    const sessionName  = localStorage.getItem("jobguard_name") || sessionEmail;
+
+    if (sessionEmail) {
+      loginBtn?.classList.add("hidden");
+      signupBtn?.classList.add("hidden");
+      userProfile?.classList.remove("hidden");
+      if (dropdownEmail) dropdownEmail.textContent = sessionEmail;
+      if (avatar && sessionName) avatar.textContent = sessionName.charAt(0).toUpperCase();
+      if (sessionEmail === "admin" || sessionEmail === "admin@jobguard.com") {
+        dashboardLink?.classList.remove("hidden");
+        if (dropdownEmail) dropdownEmail.textContent = "Admin User";
+        if (avatar) avatar.textContent = "A";
+      }
+      if (mobileBtn) { mobileBtn.textContent = "My Profile"; mobileBtn.href = "Profile.html"; }
+    } else {
+      loginBtn?.classList.remove("hidden");
+      signupBtn?.classList.remove("hidden");
+      userProfile?.classList.add("hidden");
+    }
+  }
+
+  /* ════════════════════════════════════
+     LOGOUT
+  ════════════════════════════════════ */
+  function logoutUser() {
+    localStorage.removeItem("jobguard_session");
+    localStorage.removeItem("jobguard_name");
+    localStorage.removeItem("jobguard_login_time");
+    showToast("Logged out successfully", "✓");
+    setTimeout(() => window.location.href = "Home.html", 1100);
+  }
+
+  /* ════════════════════════════════════
+     TOAST
+  ════════════════════════════════════ */
+  function showToast(msg, icon = "✓", duration = 3200) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent  = msg;
+    document.getElementById("toast-icon").textContent = icon;
+    toast.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+  }
+
+  /* ════════════════════════════════════
+     SCROLL HEADER
+  ════════════════════════════════════ */
+  function initScrollHeader() {
+    const header = document.getElementById("main-header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 20);
+    }, { passive:true });
+  }
+
+  /* ════════════════════════════════════
+     MOBILE MENU
+  ════════════════════════════════════ */
+  function initMobileMenu() {
+    const toggle    = document.getElementById("menu-toggle");
+    const icon      = document.getElementById("menu-icon");
+    const mobileNav = document.getElementById("mobile-nav");
+    toggle.addEventListener("click", () => {
+      const open = mobileNav.classList.toggle("open");
+      icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+    mobileNav.querySelectorAll("a").forEach(l => l.addEventListener("click", () => {
+      mobileNav.classList.remove("open"); icon.className = "fa-solid fa-bars"; document.body.style.overflow = "";
+    }));
+    document.addEventListener("click", e => {
+      if (!mobileNav.contains(e.target) && !toggle.contains(e.target) && mobileNav.classList.contains("open")) {
+        mobileNav.classList.remove("open"); icon.className = "fa-solid fa-bars"; document.body.style.overflow = "";
+      }
+    });
+  }
+
+  /* ══════════════════════════���═════════
+     SCROLL REVEAL
+  ════════════════════════════════════ */
+  function initScrollReveal() {
+    const els = document.querySelectorAll(".reveal");
+    if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add("visible")); return; }
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
+    }, { threshold:0.1 });
+    els.forEach(el => obs.observe(el));
+  }
+
+  /* ════════════════════════════════════
+     TECH STACK TABS
+  ════════════════════════════════════ */
+  function switchTechTab(name, clickedTab) {
+    document.querySelectorAll('.tech-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tech-panel').forEach(p => p.classList.remove('active'));
+    clickedTab.classList.add('active');
+    document.getElementById('tech-' + name).classList.add('active');
+  }
+
+  /* ════════════════════════════════════
+     ACCORDION
+  ════════════════════════════════════ */
+  function toggleAccordion(header) {
+    const item  = header.parentElement;
+    const body  = item.querySelector('.acc-body');
+    const isOpen = item.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.acc-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.acc-body').style.maxHeight = '0';
+    });
+
+    // Open clicked if it was closed
+    if (!isOpen) {
+      item.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+
+  /* ════════════════════════════════════
+     SMOOTH SCROLL PILLS
+  ════════════════════════════════════ */
+  function initSmoothScrollPills() {
+    document.querySelectorAll('.qnav-pill[href^="#"]').forEach(pill => {
+      pill.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(pill.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+</script>
+</body>
+</html>

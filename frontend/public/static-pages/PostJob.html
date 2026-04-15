@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobGuard – Post a Job</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ink: #0a0a0f; --surface: #f5f4f0; --surface-2: #eceae3;
+            --white: #fff; --muted: #6b6b78; --border: rgba(0,0,0,0.08);
+            --accent: #e8500a; --blue: #2563eb; --green: #059669;
+            --warning: #d97706; --danger: #dc2626;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'DM Sans',sans-serif; background:var(--surface); color:var(--ink); line-height:1.6; min-height:100vh; display:flex; flex-direction:column; }
+        a { text-decoration:none; color:inherit; }
+
+        /* ── NAVBAR ── */
+        header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.93); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:14px 0; }
+        .nav-inner { max-width:1280px; margin:0 auto; padding:0 32px; display:flex; align-items:center; gap:24px; }
+        .logo { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; display:flex; align-items:center; gap:10px; letter-spacing:-0.02em; }
+        .logo-shield { width:32px; height:32px; background:var(--ink); border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-size:0.85rem; flex-shrink:0; }
+        nav.nav-links { display:flex; gap:2px; margin-left:auto; }
+        nav.nav-links a { font-size:0.875rem; font-weight:500; color:var(--muted); padding:7px 11px; border-radius:6px; transition:all 0.2s; }
+        nav.nav-links a:hover { color:var(--ink); background:var(--surface); }
+        .nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+        .btn-nav { display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; border:none; transition:all 0.2s; }
+        .btn-ghost-nav { background:transparent; color:var(--ink); border:1px solid var(--border); }
+        .btn-ghost-nav:hover { background:var(--surface); }
+        .user-profile { position:relative; cursor:pointer; }
+        .avatar { width:36px; height:36px; border-radius:50%; background:var(--ink); color:white; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; border:2px solid var(--border); }
+        .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 10px); background:white; border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.12); width:190px; z-index:200; overflow:hidden; }
+        .user-profile:hover .dropdown-menu { display:block; }
+        .dropdown-item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:0.875rem; font-weight:500; color:var(--ink); transition:background 0.15s; }
+        .dropdown-item:hover { background:var(--surface); }
+        .dropdown-item.danger { color:var(--danger); }
+        .hidden { display:none !important; }
+        @media(max-width:768px) { nav.nav-links { display:none; } }
+
+        /* ── PAGE LAYOUT ── */
+        .page-body { flex:1; padding:40px 32px 80px; }
+        .page-inner { max-width:900px; margin:0 auto; display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start; }
+        @media(max-width:960px) { .page-inner { grid-template-columns:1fr; } .sidebar-col { order:-1; } }
+        @media(max-width:768px) { .page-body { padding:24px 16px 60px; } }
+
+        /* ── BREADCRUMB ── */
+        .breadcrumb { max-width:900px; margin:0 auto 20px; display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--muted); }
+        .breadcrumb a { color:var(--muted); display:flex; align-items:center; gap:5px; transition:color 0.18s; }
+        .breadcrumb a:hover { color:var(--ink); }
+        .breadcrumb i { font-size:0.65rem; }
+
+        /* ── FORM CARD ── */
+        .form-card { background:white; border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+        .form-card-head { padding:28px 32px; border-bottom:1px solid var(--border); background:var(--surface); }
+        .form-card-head h1 { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:6px; }
+        .form-card-head p { font-size:0.875rem; color:var(--muted); line-height:1.6; }
+        .form-body { padding:28px 32px; }
+
+        /* ── FORM PROGRESS ── */
+        .form-progress { display:flex; gap:0; margin-bottom:32px; }
+        .fp-step { flex:1; display:flex; align-items:center; gap:0; }
+        .fp-dot { width:28px; height:28px; border-radius:50%; border:2px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; color:var(--muted); flex-shrink:0; transition:all 0.3s; z-index:1; }
+        .fp-line { flex:1; height:2px; background:var(--border); transition:background 0.3s; }
+        .fp-step.done .fp-dot { background:var(--green); border-color:var(--green); color:white; }
+        .fp-step.active .fp-dot { background:var(--ink); border-color:var(--ink); color:white; }
+        .fp-step.done .fp-line { background:var(--green); }
+        .fp-label { font-size:0.68rem; font-weight:600; color:var(--muted); margin-top:5px; white-space:nowrap; }
+        .fp-step-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; }
+
+        /* ── FORM SECTIONS ── */
+        .form-section { display:none; animation:fadeUp 0.2s ease; }
+        .form-section.active { display:block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        .section-title { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+        .section-title i { color:var(--accent); }
+
+        /* ── FORM GROUPS ── */
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .form-full { grid-column:1/-1; }
+        @media(max-width:600px) { .form-grid { grid-template-columns:1fr; } .form-full { grid-column:1; } }
+        .form-group { display:flex; flex-direction:column; gap:6px; }
+        .form-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); }
+        .required-star { color:var(--accent); }
+        .form-input, .form-select, .form-textarea { padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--ink); background:var(--surface); outline:none; transition:all 0.2s; width:100%; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--ink); background:white; box-shadow:0 0 0 3px rgba(10,10,15,0.06); }
+        .form-input.error, .form-select.error { border-color:var(--danger); background:#fef9f9; }
+        .form-textarea { min-height:100px; resize:vertical; line-height:1.6; }
+        .form-hint { font-size:0.75rem; color:var(--muted); }
+        .field-error { font-size:0.75rem; color:var(--danger); display:none; }
+        .field-error.show { display:block; }
+        .input-icon-wrap { position:relative; }
+        .input-icon-wrap i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.8rem; }
+        .input-icon-wrap .form-input { padding-left:35px; }
+
+        /* ── SKILLS BUILDER ── */
+        .skills-input-wrap { display:flex; gap:8px; }
+        .skills-input-wrap .form-input { flex:1; }
+        .btn-add-skill { padding:11px 16px; border-radius:10px; border:none; background:var(--ink); color:white; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all 0.18s; white-space:nowrap; }
+        .btn-add-skill:hover { background:#222; }
+        .skills-cloud { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+        .skill-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 10px 5px 12px; border-radius:100px; background:var(--surface-2); border:1px solid var(--border); font-size:0.78rem; font-weight:600; }
+        .skill-pill-remove { width:16px; height:16px; border-radius:50%; border:none; background:rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.6rem; transition:all 0.15s; }
+        .skill-pill-remove:hover { background:var(--danger); color:white; }
+        .skill-suggestion { margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; }
+        .skill-sug-chip { padding:4px 10px; border-radius:100px; border:1px solid var(--border); background:white; font-size:0.72rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all 0.15s; }
+        .skill-sug-chip:hover { background:var(--ink); color:white; border-color:var(--ink); }
+
+        /* ── TYPE SELECTOR ── */
+        .type-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+        @media(max-width:480px) { .type-grid { grid-template-columns:1fr 1fr; } }
+        .type-option { display:none; }
+        .type-label { display:flex; flex-direction:column; align-items:center; gap:5px; padding:12px 8px; border-radius:10px; border:1.5px solid var(--border); background:white; cursor:pointer; transition:all 0.18s; text-align:center; }
+        .type-label i { font-size:1rem; color:var(--muted); }
+        .type-label span { font-size:0.78rem; font-weight:600; color:var(--muted); }
+        .type-option:checked + .type-label { border-color:var(--ink); background:var(--ink); }
+        .type-option:checked + .type-label i,
+        .type-option:checked + .type-label span { color:white; }
+
+        /* ── NAV BUTTONS ── */
+        .form-nav { display:flex; gap:12px; justify-content:space-between; margin-top:28px; padding-top:20px; border-top:1px solid var(--border); }
+        .btn-back { display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:10px; border:1.5px solid var(--border); background:white; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; transition:all 0.18s; color:var(--ink); }
+        .btn-back:hover { background:var(--surface); }
+        .btn-next { display:inline-flex; align-items:center; gap:8px; padding:11px 24px; border-radius:10px; border:none; background:var(--ink); color:white; font-family:'DM Sans',sans-serif; font-weight:700; font-size:0.875rem; cursor:pointer; transition:all 0.2s; }
+        .btn-next:hover { background:#222; transform:translateY(-1px); }
+        .btn-submit { background:var(--green); }
+        .btn-submit:hover { background:#047857; }
+        .btn-submit:disabled { background:var(--surface-2); color:var(--muted); transform:none; cursor:not-allowed; }
+
+        /* ── PREVIEW CARD ── */
+        .preview-card { background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:20px; margin-top:20px; }
+        .preview-card h4 { font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:700; margin-bottom:12px; color:var(--muted); }
+        .preview-job-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; }
+        .preview-company { font-size:0.875rem; color:var(--muted); margin-top:2px; }
+        .preview-meta { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+        .preview-meta-item { display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--muted); }
+        .preview-skills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+        .preview-skill { padding:4px 10px; border-radius:100px; background:white; border:1px solid var(--border); font-size:0.72rem; font-weight:600; color:var(--muted); }
+
+        /* ── SIDEBAR ── */
+        .sidebar-card { background:white; border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:16px; }
+        .sc-head { padding:18px 20px; border-bottom:1px solid var(--border); }
+        .sc-head h4 { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; }
+        .sc-head p { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+        .sc-body { padding:6px 0; }
+        .sc-item { display:flex; align-items:flex-start; gap:11px; padding:11px 20px; border-bottom:1px solid #f5f4f0; }
+        .sc-item:last-child { border-bottom:none; }
+        .sc-icon { width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; }
+        .sci-green  { background:#f0fdf4; color:var(--green); }
+        .sci-orange { background:#fff7ed; color:var(--accent); }
+        .sci-blue   { background:#eff6ff; color:var(--blue); }
+        .sci-red    { background:#fef2f2; color:var(--danger); }
+        .sc-text strong { display:block; font-size:0.82rem; font-weight:600; }
+        .sc-text span { font-size:0.75rem; color:var(--muted); line-height:1.5; }
+
+        /* ── SUCCESS STATE ── */
+        .success-overlay { display:none; text-align:center; padding:40px 20px; }
+        .success-overlay.show { display:block; animation:fadeUp 0.4s ease; }
+        .success-icon { width:72px; height:72px; border-radius:50%; background:#f0fdf4; border:3px solid var(--green); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:2rem; color:var(--green); }
+        .success-overlay h2 { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:8px; }
+        .success-overlay p { font-size:0.9rem; color:var(--muted); margin-bottom:24px; line-height:1.6; }
+
+        /* TOAST */
+        #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; }
+        #toast.show { transform:translateY(0); opacity:1; }
+
+        footer { background:var(--surface); border-top:1px solid var(--border); padding:28px 32px; text-align:center; font-size:0.8rem; color:var(--muted); }
+    </style>
+</head>
+<body>
+
+<div id="toast"><span id="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<!-- NAVBAR -->
+<header>
+    <div class="nav-inner">
+        <div class="logo">
+            <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+            JobGuard
+        </div>
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/jobs" target="_top">Jobs</a>
+            <a href="/resume-check" target="_top">Resume Check</a>
+            <a href="/scam-check" target="_top">Scam Check</a>
+        </nav>
+        <div class="nav-actions">
+            <div id="nav-user-profile" class="user-profile hidden">
+                <div class="avatar" id="nav-avatar">U</div>
+                <div class="dropdown-menu">
+                    <a href="/profile" target="_top" class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a href="#" onclick="logoutUser();return false;" class="dropdown-item danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- PAGE -->
+<div class="page-body">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/jobs" target="_top"><i class="fa-solid fa-briefcase"></i> Jobs</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>Post a Job</span>
+    </div>
+
+    <div class="page-inner">
+
+        <!-- LEFT: Form -->
+        <div>
+            <div class="form-card">
+                <div class="form-card-head">
+                    <h1>Post a Job Opening</h1>
+                    <p>Connect with qualified candidates by providing clear, complete job details. Takes under 2 minutes.</p>
+                </div>
+                <div class="form-body">
+
+                    <!-- Progress Bar -->
+                    <div class="form-progress" id="form-progress">
+                        <div class="fp-step active" id="fp-1">
+                            <div class="fp-step-wrap">
+                                <div class="fp-dot" id="fp-dot-1">1</div>
+                                <div class="fp-label">Role</div>
+                            </div>
+                            <div class="fp-line"></div>
+                        </div>
+                        <div class="fp-step" id="fp-2">
+                            <div class="fp-step-wrap">
+                                <div class="fp-dot" id="fp-dot-2">2</div>
+                                <div class="fp-label">Details</div>
+                            </div>
+                            <div class="fp-line"></div>
+                        </div>
+                        <div class="fp-step" id="fp-3">
+                            <div class="fp-step-wrap">
+                                <div class="fp-dot" id="fp-dot-3">3</div>
+                                <div class="fp-label">Review</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1: Role Basics -->
+                    <div class="form-section active" id="section-1">
+                        <div class="section-title"><i class="fa-solid fa-id-badge"></i> Role Information</div>
+                        <div class="form-grid">
+                            <div class="form-group form-full">
+                                <label class="form-label">Job Title <span class="required-star">*</span></label>
+                                <input type="text" id="f-title" class="form-input" placeholder="e.g. Frontend Developer, Marketing Intern">
+                                <span class="field-error" id="err-title">Please enter a job title.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Company Name <span class="required-star">*</span></label>
+                                <input type="text" id="f-company" class="form-input" placeholder="e.g. TechCorp India Pvt Ltd">
+                                <span class="field-error" id="err-company">Please enter a company name.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location <span class="required-star">*</span></label>
+                                <input type="text" id="f-location" class="form-input" placeholder="e.g. Bengaluru / Remote / Hybrid">
+                                <span class="field-error" id="err-location">Please enter a location.</span>
+                            </div>
+                            <div class="form-group form-full">
+                                <label class="form-label">Employment Type <span class="required-star">*</span></label>
+                                <div class="type-grid">
+                                    <div><input type="radio" name="job-type" id="t-fulltime" value="Full-time" class="type-option" checked><label for="t-fulltime" class="type-label"><i class="fa-solid fa-user-tie"></i><span>Full-time</span></label></div>
+                                    <div><input type="radio" name="job-type" id="t-internship" value="Internship" class="type-option"><label for="t-internship" class="type-label"><i class="fa-solid fa-graduation-cap"></i><span>Internship</span></label></div>
+                                    <div><input type="radio" name="job-type" id="t-parttime" value="Part-time" class="type-option"><label for="t-parttime" class="type-label"><i class="fa-solid fa-clock"></i><span>Part-time</span></label></div>
+                                    <div><input type="radio" name="job-type" id="t-contract" value="Contract" class="type-option"><label for="t-contract" class="type-label"><i class="fa-solid fa-file-contract"></i><span>Contract</span></label></div>
+                                    <div><input type="radio" name="job-type" id="t-freelance" value="Freelance" class="type-option"><label for="t-freelance" class="type-label"><i class="fa-solid fa-laptop-code"></i><span>Freelance</span></label></div>
+                                    <div><input type="radio" name="job-type" id="t-remote" value="Remote" class="type-option"><label for="t-remote" class="type-label"><i class="fa-solid fa-house-laptop"></i><span>Remote</span></label></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-nav">
+                            <span></span>
+                            <button class="btn-next" onclick="goNext(1)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Pay & Skills -->
+                    <div class="form-section" id="section-2">
+                        <div class="section-title"><i class="fa-solid fa-wallet"></i> Compensation & Skills</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Salary / Stipend</label>
+                                <input type="text" id="f-salary" class="form-input" placeholder="e.g. ₹8–12 LPA or ₹15,000/mo">
+                                <span class="form-hint">Leave blank if not disclosed</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Application Deadline</label>
+                                <input type="date" id="f-deadline" class="form-input">
+                            </div>
+                            <div class="form-group form-full">
+                                <label class="form-label">Required Skills <span class="required-star">*</span></label>
+                                <div class="skills-input-wrap">
+                                    <input type="text" id="skill-input" class="form-input" placeholder="Type a skill and press Add…" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill();}">
+                                    <button class="btn-add-skill" onclick="addSkill()"><i class="fa-solid fa-plus"></i> Add</button>
+                                </div>
+                                <div class="skill-suggestion">
+                                    <span style="font-size:0.72rem;color:var(--muted);padding-top:3px;">Suggestions:</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">React</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">Node.js</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">Python</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">JavaScript</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">MongoDB</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">SQL</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">MS Excel</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">Figma</span>
+                                    <span class="skill-sug-chip" onclick="addSugSkill(this)">Communication</span>
+                                </div>
+                                <div class="skills-cloud" id="skills-cloud"></div>
+                                <span class="field-error" id="err-skills">Please add at least one skill.</span>
+                            </div>
+                        </div>
+                        <div class="form-nav">
+                            <button class="btn-back" onclick="goBack(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            <button class="btn-next" onclick="goNext(2)">Preview <i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: Preview & Submit -->
+                    <div class="form-section" id="section-3">
+                        <div class="section-title"><i class="fa-solid fa-eye"></i> Review & Publish</div>
+                        <p style="font-size:0.875rem;color:var(--muted);margin-bottom:16px;">This is how your listing will appear on the job board. Check all details before publishing.</p>
+
+                        <!-- Preview Card -->
+                        <div class="preview-card" id="live-preview">
+                            <h4>Preview</h4>
+                            <div class="preview-job-title" id="prev-title">Job Title</div>
+                            <div class="preview-company" id="prev-company">Company Name</div>
+                            <div class="preview-meta" id="prev-meta"></div>
+                            <div class="preview-skills" id="prev-skills"></div>
+                        </div>
+
+                        <!-- Anti-scam pledge -->
+                        <div style="margin-top:20px;padding:16px;background:#f0fdf4;border:1px solid rgba(5,150,105,0.2);border-radius:11px;display:flex;gap:12px;align-items:flex-start;">
+                            <i class="fa-solid fa-shield-check" style="color:var(--green);margin-top:2px;flex-shrink:0;"></i>
+                            <div>
+                                <div style="font-size:0.875rem;font-weight:600;margin-bottom:3px;">JobGuard Anti-Scam Pledge</div>
+                                <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">By posting, you confirm this is a genuine opportunity and that you will <strong>not</strong> ask candidates for any registration fee, processing charge, or sensitive documents during the application process.</div>
+                                <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:0.82rem;font-weight:600;">
+                                    <input type="checkbox" id="pledge-checkbox" style="width:16px;height:16px;accent-color:var(--green);">
+                                    I agree to the JobGuard posting guidelines
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-nav">
+                            <button class="btn-back" onclick="goBack(3)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            <button class="btn-next btn-submit" id="btn-submit" onclick="submitJob()">
+                                <i class="fa-solid fa-paper-plane"></i> Publish Job
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUCCESS STATE -->
+                    <div class="success-overlay" id="success-overlay">
+                        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+                        <h2>Job Posted Successfully!</h2>
+                        <p>Your listing is now live on the JobGuard job board. Candidates can start applying immediately.</p>
+                        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                            <a href="/jobs" target="_top" class="btn-next" style="text-decoration:none;"><i class="fa-solid fa-briefcase"></i> View All Jobs</a>
+                            <button class="btn-back" onclick="resetForm()"><i class="fa-solid fa-plus"></i> Post Another</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Sidebar -->
+        <div class="sidebar-col">
+            <div class="sidebar-card">
+                <div class="sc-head">
+                    <h4><i class="fa-solid fa-circle-check" style="color:var(--green);margin-right:7px;"></i>Posting Guidelines</h4>
+                    <p>Help keep JobGuard scam-free</p>
+                </div>
+                <div class="sc-body">
+                    <div class="sc-item"><div class="sc-icon sci-green"><i class="fa-solid fa-check"></i></div><div class="sc-text"><strong>Real company details</strong><span>Use your actual company name and official contact</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-green"><i class="fa-solid fa-check"></i></div><div class="sc-text"><strong>Clear job description</strong><span>Include location, type, and required skills</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-red"><i class="fa-solid fa-xmark"></i></div><div class="sc-text"><strong>No upfront fees</strong><span>Never ask candidates for registration or deposit</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-red"><i class="fa-solid fa-xmark"></i></div><div class="sc-text"><strong>No personal data</strong><span>Don't request Aadhaar, PAN, or bank details</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-orange"><i class="fa-solid fa-envelope"></i></div><div class="sc-text"><strong>Corporate email only</strong><span>Don't recruit via personal Gmail / WhatsApp</span></div></div>
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="sc-head">
+                    <h4><i class="fa-solid fa-lightbulb" style="color:var(--accent);margin-right:7px;"></i>Tips for Better Response</h4>
+                </div>
+                <div class="sc-body">
+                    <div class="sc-item"><div class="sc-icon sci-blue"><i class="fa-solid fa-1"></i></div><div class="sc-text"><strong>Be specific with the title</strong><span>"React Developer – 1 yr exp" beats "Developer Needed"</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-blue"><i class="fa-solid fa-2"></i></div><div class="sc-text"><strong>Include salary range</strong><span>Jobs with disclosed salary get 40% more applicants</span></div></div>
+                    <div class="sc-item"><div class="sc-icon sci-blue"><i class="fa-solid fa-3"></i></div><div class="sc-text"><strong>Add 3–6 skills</strong><span>Skill tags help candidates find your listing faster</span></div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="logo">
+                    <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+                    JobGuard
+                </div>
+                <p>Your trusted companion for resume checks, scam detection, and genuine job opportunities — built for Indian students & graduates.</p>
+                <div class="footer-social">
+                    <div class="social-btn" title="LinkedIn" onclick="showToast('LinkedIn page coming soon!')"><i class="fa-brands fa-linkedin-in"></i></div>
+                    <div class="social-btn" title="Twitter/X" onclick="showToast('Twitter/X page coming soon!')"><i class="fa-brands fa-x-twitter"></i></div>
+                    <div class="social-btn" title="Instagram" onclick="showToast('Instagram page coming soon!')"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="social-btn" title="GitHub" onclick="showToast('GitHub repo coming soon!')"><i class="fa-brands fa-github"></i></div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>Tools</h5>
+                <ul>
+                    <li><a href="/resume-check" target="_top">Resume Check</a></li>
+                    <li><a href="/scam-check" target="_top">Scam Check</a></li>
+                    <li><a href="/jobs" target="_top">Job Board</a></li>
+                    <li><a href="/tips" target="_top">Resume Tips</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="/about" target="_top">About Us</a></li>
+                    <li><a href="/contact" target="_top">Contact</a></li>
+                    <li><a href="/awareness" target="_top">Scam Awareness</a></li>
+                    <li><a href="#" onclick="showToast('Blog launching soon!');return false;">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Legal</h5>
+                <ul>
+                    <li><a href="#" onclick="showToast('Privacy Policy coming soon!');return false;">Privacy Policy</a></li>
+                    <li><a href="#" onclick="showToast('Terms coming soon!');return false;">Terms of Service</a></li>
+                    <li><a href="#" onclick="showToast('Cookie Policy coming soon!');return false;">Cookie Policy</a></li>
+                    <li><a href="/contact" target="_top">Report an Issue</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 JobGuard. All rights reserved. &nbsp;·&nbsp; A College Project.</p>
+            <div class="footer-badges">
+                <span class="badge">🔒 Secure</span>
+                <span class="badge">✅ Free to Use</span>
+                <span class="badge">🇮🇳 Made in India</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+    const API = "http://localhost:5000";
+    let currentStep = 1;
+    let skillsList = [];
+
+    // ══════════════════════════════════════
+    //  BOOT
+    // ══════════════════════════════════════
+    document.addEventListener("DOMContentLoaded", () => {
+        const email = localStorage.getItem("jobguard_session");
+        if (!email) {
+            showToast("Please log in to post a job", "ℹ");
+            setTimeout(() => window.location.href = "Login.html", 1200);
+            return;
+        }
+        const av = document.getElementById("nav-avatar");
+        const name = localStorage.getItem("jobguard_name") || email;
+        if (av && name) av.textContent = name.charAt(0).toUpperCase();
+        document.getElementById("nav-user-profile")?.classList.remove("hidden");
+
+        // Set min date for deadline
+        const d = document.getElementById("f-deadline");
+        if (d) d.min = new Date().toISOString().split("T")[0];
+    });
+
+    // ══════════════════════════════════════
+    //  MULTI-STEP NAVIGATION
+    // ══════════════════════════════════════
+    function goNext(step) {
+        if (!validateStep(step)) return;
+
+        // Mark current as done
+        document.getElementById(`fp-${step}`).classList.remove("active");
+        document.getElementById(`fp-${step}`).classList.add("done");
+        document.getElementById(`fp-dot-${step}`).innerHTML = '<i class="fa-solid fa-check" style="font-size:0.65rem;"></i>';
+
+        const next = step + 1;
+        document.getElementById(`fp-${next}`)?.classList.add("active");
+        document.getElementById(`section-${step}`).classList.remove("active");
+        document.getElementById(`section-${next}`).classList.add("active");
+        currentStep = next;
+
+        if (next === 3) buildPreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack(step) {
+        document.getElementById(`section-${step}`).classList.remove("active");
+        const prev = step - 1;
+        document.getElementById(`section-${prev}`).classList.add("active");
+        document.getElementById(`fp-${prev}`)?.classList.add("active");
+        document.getElementById(`fp-${prev}`)?.classList.remove("done");
+        document.getElementById(`fp-dot-${prev}`).textContent = prev;
+        currentStep = prev;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ══════════════════════════════════════
+    //  VALIDATION
+    // ══════════════════════════════════════
+    function validateStep(step) {
+        let valid = true;
+        if (step === 1) {
+            ["title","company","location"].forEach(id => {
+                const val = document.getElementById(`f-${id}`).value.trim();
+                const err = document.getElementById(`err-${id}`);
+                if (!val) { err.classList.add("show"); document.getElementById(`f-${id}`).classList.add("error"); valid = false; }
+                else { err.classList.remove("show"); document.getElementById(`f-${id}`).classList.remove("error"); }
+            });
+        }
+        if (step === 2) {
+            if (skillsList.length === 0) {
+                document.getElementById("err-skills").classList.add("show");
+                valid = false;
+            } else {
+                document.getElementById("err-skills").classList.remove("show");
+            }
+        }
+        return valid;
+    }
+
+    // Live-clear errors on input
+    ["f-title","f-company","f-location"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", function() {
+            this.classList.remove("error");
+            document.getElementById("err-" + id.replace("f-",""))?.classList.remove("show");
+        });
+    });
+
+    // ══════════════════════════════════════
+    //  SKILLS BUILDER
+    // ══════════════════════════════════════
+    function addSkill() {
+        const input = document.getElementById("skill-input");
+        const val   = input.value.trim().replace(/,/g, "");
+        if (!val || skillsList.includes(val)) { input.value = ""; return; }
+        if (skillsList.length >= 10) { showToast("Maximum 10 skills allowed", "ℹ"); return; }
+        skillsList.push(val);
+        input.value = "";
+        renderSkillPills();
+        document.getElementById("err-skills").classList.remove("show");
+    }
+
+    function addSugSkill(el) {
+        const s = el.textContent;
+        if (skillsList.includes(s)) return;
+        if (skillsList.length >= 10) { showToast("Maximum 10 skills", "ℹ"); return; }
+        skillsList.push(s);
+        renderSkillPills();
+        document.getElementById("err-skills").classList.remove("show");
+    }
+
+    function removeSkill(idx) {
+        skillsList.splice(idx, 1);
+        renderSkillPills();
+    }
+
+    function renderSkillPills() {
+        const cloud = document.getElementById("skills-cloud");
+        cloud.innerHTML = skillsList.map((s, i) => `
+    <span class="skill-pill">
+      ${escHtml(s)}
+      <button class="skill-pill-remove" onclick="removeSkill(${i})"><i class="fa-solid fa-xmark"></i></button>
+    </span>`).join("");
+    }
+
+    // ══════════════════════════════════════
+    //  PREVIEW
+    // ══════════════════════════════════════
+    function buildPreview() {
+        const title   = document.getElementById("f-title").value.trim();
+        const company = document.getElementById("f-company").value.trim();
+        const loc     = document.getElementById("f-location").value.trim();
+        const salary  = document.getElementById("f-salary").value.trim();
+        const type    = document.querySelector('input[name="job-type"]:checked').value;
+
+        document.getElementById("prev-title").textContent = title;
+        document.getElementById("prev-company").textContent = company;
+
+        const meta = [
+            `<div class="preview-meta-item"><i class="fa-solid fa-location-dot"></i> ${escHtml(loc)}</div>`,
+            `<div class="preview-meta-item"><i class="fa-solid fa-briefcase"></i> ${escHtml(type)}</div>`,
+            salary ? `<div class="preview-meta-item"><i class="fa-solid fa-wallet"></i> ${escHtml(salary)}</div>` : ""
+        ];
+        document.getElementById("prev-meta").innerHTML = meta.join("");
+
+        document.getElementById("prev-skills").innerHTML = skillsList
+            .map(s => `<span class="preview-skill">${escHtml(s)}</span>`).join("");
+    }
+
+    // ══════════════════════════════════════
+    //  SUBMIT
+    // ══════════════════════════════════════
+    async function submitJob() {
+        const pledgeChecked = document.getElementById("pledge-checkbox").checked;
+        if (!pledgeChecked) { showToast("Please agree to the posting guidelines", "ℹ"); return; }
+
+        const btn = document.getElementById("btn-submit");
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing…';
+
+        const jobData = {
+            title:    document.getElementById("f-title").value.trim(),
+            company:  document.getElementById("f-company").value.trim(),
+            location: document.getElementById("f-location").value.trim(),
+            type:     document.querySelector('input[name="job-type"]:checked').value,
+            salary:   document.getElementById("f-salary").value.trim(),
+            skills:   skillsList.join(", ")
+        };
+
+        try {
+            const res = await fetch(`${API}/jobs`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(jobData)
+            });
+
+            if (res.ok || res.status === 201) {
+                showSuccess();
+            } else {
+                showToast("Failed to post job — try again", "✗");
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Job';
+            }
+        } catch {
+            showToast("Server offline — check your backend", "✗");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Job';
+        }
+    }
+
+    function showSuccess() {
+        document.getElementById("section-3").classList.remove("active");
+        document.getElementById("success-overlay").classList.add("show");
+        // Mark all steps done
+        [1,2,3].forEach(i => {
+            document.getElementById(`fp-${i}`)?.classList.add("done");
+            document.getElementById(`fp-${i}`)?.classList.remove("active");
+            const dot = document.getElementById(`fp-dot-${i}`);
+            if (dot) dot.innerHTML = '<i class="fa-solid fa-check" style="font-size:0.65rem;"></i>';
+        });
+    }
+
+    function resetForm() {
+        skillsList = [];
+        currentStep = 1;
+        document.getElementById("success-overlay").classList.remove("show");
+        ["f-title","f-company","f-location","f-salary"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("t-fulltime").checked = true;
+        renderSkillPills();
+        document.getElementById("pledge-checkbox").checked = false;
+        document.getElementById("btn-submit").disabled = false;
+        document.getElementById("btn-submit").innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Job';
+        [1,2,3].forEach(i => {
+            document.getElementById(`fp-${i}`)?.classList.remove("done","active");
+            const dot = document.getElementById(`fp-dot-${i}`);
+            if (dot) dot.textContent = i;
+        });
+        document.getElementById("fp-1").classList.add("active");
+        document.getElementById("section-1").classList.add("active");
+        [2,3].forEach(i => document.getElementById(`section-${i}`).classList.remove("active"));
+        window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    // ══════════════════════════════════════
+    //  HELPERS
+    // ══════════════════════════════════════
+    function escHtml(s) {
+        if (!s) return "";
+        return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function logoutUser() {
+        localStorage.removeItem("jobguard_session");
+        localStorage.removeItem("jobguard_name");
+        window.location.href = "Home.html";
+    }
+
+    function showToast(msg, icon="✓", dur=3200) {
+        const t = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent  = msg;
+        document.getElementById("toast-icon").textContent = icon;
+        t.classList.add("show");
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.remove("show"), dur);
+    }
+</script>
+</body>
+</html>

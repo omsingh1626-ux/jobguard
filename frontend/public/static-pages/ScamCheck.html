@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – Scam Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --ink: #0a0a0f; --ink-2: #1a1a2e; --surface: #f5f4f0; --surface-2: #eceae3;
+      --white: #fff; --muted: #6b6b78; --border: rgba(0,0,0,0.08);
+      --accent: #e8500a; --blue: #2563eb; --green: #059669;
+      --warning: #d97706; --danger: #dc2626; --purple: #7c3aed;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--white); color:var(--ink); line-height:1.6; min-height:100vh; display:flex; flex-direction:column; }
+    a { text-decoration:none; color:inherit; }
+    ul { list-style:none; }
+    
+    /* ── NAVBAR ── */
+    header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:14px 0; transition:box-shadow 0.3s; }
+    header.scrolled { box-shadow:0 4px 30px rgba(0,0,0,0.08); }
+    .nav-inner { max-width:1280px; margin:0 auto; padding:0 32px; display:flex; align-items:center; gap:24px; }
+    .logo { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; display:flex; align-items:center; gap:10px; letter-spacing:-0.02em; white-space:nowrap; }
+    .logo-shield { width:32px; height:32px; background:var(--ink); border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-size:0.85rem; flex-shrink:0; }
+    nav.nav-links { display:flex; gap:2px; margin-left:auto; }
+    nav.nav-links a { font-size:0.875rem; font-weight:500; color:var(--muted); padding:7px 11px; border-radius:6px; transition:all 0.2s; }
+    nav.nav-links a:hover, nav.nav-links a.active { color:var(--ink); background:var(--surface); }
+    .nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+    .btn-nav { display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; cursor:pointer; border:none; transition:all 0.2s; }
+    .btn-nav-ghost { background:transparent; color:var(--ink); border:1px solid var(--border); }
+    .btn-nav-ghost:hover { background:var(--surface); }
+    .btn-nav-primary { background:var(--ink); color:white; }
+    .btn-nav-primary:hover { background:#222; }
+    .user-profile { position:relative; cursor:pointer; }
+    .avatar { width:36px; height:36px; border-radius:50%; background:var(--ink); color:white; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; text-transform:uppercase; border:2px solid var(--border); transition:border-color 0.2s; }
+    .user-profile:hover .avatar { border-color:var(--accent); }
+    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 10px); background:white; border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.12); width:220px; z-index:200; overflow:hidden; }
+    .user-profile:hover .dropdown-menu { display:block; animation:dropIn 0.15s ease; } .dropdown-menu::before { content: "";position: absolute;top: -15px;left: 0;right: 0;height: 15px;background: transparent;}
+    .user-profile:hover .dropdown-menu,
+    .user-profile:focus-within .dropdown-menu {
+      display: block;
+      animation: dropIn 0.15s ease;
+    } .user-profile.is-active .dropdown-menu { display: block; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px);} to{opacity:1;transform:translateY(0);} }
+    .dropdown-item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:0.875rem; font-weight:500; color:var(--ink); transition:background 0.15s; }
+    .dropdown-item:hover { background:var(--surface); }
+    .dropdown-item.danger { color:var(--danger); }
+    .dropdown-item.danger:hover { background:#fef2f2; }
+    .dropdown-item i { width:14px; color:var(--muted); font-size:0.8rem; }
+    .hidden { display:none !important; }
+    .menu-toggle { display:none; background:none; border:1px solid var(--border); padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--ink); font-size:0.9rem; }
+    .mobile-nav { display:none; position:fixed; inset:0; top:65px; background:white; z-index:999; padding:20px 24px; flex-direction:column; gap:4px; border-top:1px solid var(--border); }
+    .mobile-nav.open { display:flex; }
+    .mobile-nav a { font-size:0.95rem; font-weight:500; padding:11px 14px; border-radius:8px; color:var(--ink); transition:background 0.2s; display:flex; align-items:center; gap:10px; }
+    .mobile-nav a:hover { background:var(--surface); }
+
+    /* ── HERO ── */
+    .page-hero { background:var(--ink); color:white; padding:52px 32px 44px; text-align:center; position:relative; overflow:hidden; }
+    .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 80% at 50% 50%, rgba(220,38,38,0.12) 0%, transparent 70%); pointer-events:none; }
+    .page-hero-tag { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:100px; padding:5px 14px; font-size:0.78rem; font-weight:600; color:rgba(255,255,255,0.7); margin-bottom:20px; }
+    .page-hero-tag .dot { width:6px; height:6px; border-radius:50%; background:var(--danger); animation:blink 1.8s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    .page-hero h1 { font-family:'Syne',sans-serif; font-size:clamp(2rem,4vw,3rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; margin-bottom:14px; }
+    .page-hero p { color:rgba(255,255,255,0.6); font-size:1rem; max-width:520px; margin:0 auto; line-height:1.7; }
+    .hero-stats { display:flex; justify-content:center; gap:40px; margin-top:32px; flex-wrap:wrap; }
+    .hero-stat { text-align:center; }
+    .hero-stat-num { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; letter-spacing:-0.03em; }
+    .hero-stat-lbl { font-size:0.75rem; color:rgba(255,255,255,0.45); font-weight:500; margin-top:2px; }
+
+    /* ── MAIN LAYOUT ── */
+    .page-body { flex:1; padding:40px 32px 80px; background:var(--surface); }
+    .page-inner { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start; }
+    @media(max-width:960px) { .page-inner { grid-template-columns:1fr; } }
+    @media(max-width:768px) { nav.nav-links{display:none;} .menu-toggle{display:block;} .page-body{padding:24px 16px 60px;} }
+
+    /* ── CARD BASE ── */
+    .card { background:white; border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+    .card-pad { padding:28px 30px; }
+    .card-divider { height:1px; background:var(--border); }
+    .card-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:4px; }
+    .card-sub { font-size:0.85rem; color:var(--muted); }
+
+    /* ── INPUT MODE TABS ── */
+    .mode-tabs { display:flex; gap:6px; padding:18px 30px 0; }
+    .mode-tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; padding:13px 8px; border-radius:11px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; transition:all 0.2s; font-size:0.78rem; font-weight:600; color:var(--muted); text-align:center; }
+    .mode-tab i { font-size:1.1rem; }
+    .mode-tab:hover { border-color:var(--ink); color:var(--ink); background:white; }
+    .mode-tab.active { border-color:var(--danger); background:#fef2f2; color:var(--danger); }
+
+    /* ── INPUT PANELS ── */
+    .input-panel { display:none; padding:20px 30px 0; }
+    .input-panel.active { display:block; animation:fadeUp 0.2s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+    .form-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin-bottom:7px; display:block; }
+    .form-input, .form-textarea { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--ink); background:var(--surface); outline:none; transition:all 0.2s; }
+    .form-input:focus, .form-textarea:focus { border-color:var(--danger); background:white; box-shadow:0 0 0 3px rgba(220,38,38,0.08); }
+    .form-textarea { min-height:150px; resize:vertical; line-height:1.6; }
+    .url-input-wrap { position:relative; }
+    .url-input-wrap i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.85rem; }
+    .url-input-wrap .form-input { padding-left:36px; }
+    .profile-hint { margin-top:8px; font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .profile-hint-chip { padding:2px 9px; border-radius:100px; background:var(--surface-2); font-size:0.72rem; font-weight:600; cursor:pointer; transition:all 0.18s; }
+    .profile-hint-chip:hover { background:var(--ink); color:white; }
+
+    /* FILE DROP ── */
+    .file-drop { border:2px dashed var(--border); border-radius:11px; padding:40px 20px; text-align:center; background:var(--surface); cursor:pointer; transition:all 0.25s; }
+    .file-drop:hover, .file-drop.drag-over { border-color:var(--danger); background:#fef2f2; }
+    .file-drop.has-file { border-color:var(--green); background:#f0fdf4; border-style:solid; }
+    .file-drop-icon { font-size:1.8rem; color:var(--muted); margin-bottom:12px; }
+    .file-drop h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:5px; }
+    .file-drop p { font-size:0.8rem; color:var(--muted); margin-bottom:14px; }
+    .btn-browse-sm { padding:8px 16px; border-radius:8px; border:1.5px solid var(--border); background:white; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.8rem; cursor:pointer; transition:all 0.18s; }
+    .btn-browse-sm:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .file-preview-bar { display:none; align-items:center; gap:10px; margin-top:12px; padding:10px 14px; background:white; border:1.5px solid var(--green); border-radius:9px; }
+    .file-preview-bar.show { display:flex; }
+    .fpb-icon { width:32px; height:32px; background:#f0fdf4; border-radius:7px; display:flex; align-items:center; justify-content:center; color:var(--green); font-size:0.9rem; flex-shrink:0; }
+    .fpb-name { flex:1; font-size:0.85rem; font-weight:600; }
+    .fpb-remove { width:24px; height:24px; border-radius:6px; border:none; background:#fef2f2; color:var(--danger); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.7rem; }
+    .fpb-remove:hover { background:var(--danger); color:white; }
+
+    /* ANALYZE BTN */
+    .analyze-btn-wrap { padding:20px 30px 28px; }
+    .btn-scan { width:100%; padding:15px; border-radius:11px; border:none; font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; transition:all 0.25s; letter-spacing:-0.01em; display:flex; align-items:center; justify-content:center; gap:10px; background:var(--danger); color:white; }
+    .btn-scan:hover { background:#b91c1c; transform:translateY(-1px); box-shadow:0 6px 20px rgba(220,38,38,0.3); }
+    .btn-scan:disabled { background:var(--surface-2); color:var(--muted); cursor:not-allowed; transform:none; box-shadow:none; }
+    .btn-scan.scanning { background:var(--ink); opacity:0.85; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* ── SCAN PROGRESS ── */
+    .scan-progress { display:none; padding:0 30px 24px; }
+    .scan-progress.show { display:block; }
+    .scan-bar-label { font-size:0.78rem; font-weight:600; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+    .scan-bar-track { height:6px; background:var(--surface-2); border-radius:100px; overflow:hidden; margin-bottom:16px; }
+    .scan-bar-fill { height:100%; background:var(--danger); border-radius:100px; width:0%; transition:width 0.6s cubic-bezier(0.4,0,0.2,1); }
+    .scan-checks { display:flex; flex-direction:column; gap:7px; }
+    .scan-check { display:flex; align-items:center; gap:10px; font-size:0.82rem; color:var(--muted); }
+    .scan-check.done { color:var(--ink); }
+    .scan-check.active { color:var(--danger); font-weight:600; }
+    .sck-dot { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.6rem; flex-shrink:0; transition:all 0.3s; }
+    .scan-check.active .sck-dot { border-color:var(--danger); background:#fef2f2; color:var(--danger); animation:pulse-check 1.2s infinite; }
+    .scan-check.done .sck-dot { border-color:var(--green); background:var(--green); color:white; }
+    @keyframes pulse-check { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0.2);} 50%{box-shadow:0 0 0 5px rgba(220,38,38,0);} }
+
+    /* ── RESULTS ── */
+    .results-section { display:none; }
+    .results-section.show { display:block; animation:fadeUp 0.3s ease; }
+
+    /* Risk Meter */
+    .risk-hero { padding:28px 30px; background:var(--surface); display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+    .risk-gauge { width:90px; height:90px; position:relative; flex-shrink:0; }
+    .risk-gauge-svg { width:90px; height:90px; transform:rotate(-90deg); }
+    .rg-bg { fill:none; stroke:var(--surface-2); stroke-width:9; }
+    .rg-fill { fill:none; stroke-width:9; stroke-linecap:round; stroke-dasharray:220; stroke-dashoffset:220; transition:stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1); }
+    .risk-gauge-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .rg-num { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; letter-spacing:-0.03em; line-height:1; }
+    .rg-lbl { font-size:0.55rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .risk-info h2 { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; margin-bottom:6px; }
+    .risk-info p { font-size:0.875rem; color:var(--muted); line-height:1.6; max-width:380px; }
+    .risk-level-pill { display:inline-flex; align-items:center; gap:7px; padding:5px 14px; border-radius:100px; font-size:0.8rem; font-weight:700; margin-top:10px; }
+    .pill-safe     { background:#f0fdf4; color:var(--green); }
+    .pill-moderate { background:#fffbeb; color:var(--warning); }
+    .pill-high     { background:#fef2f2; color:var(--danger); }
+    .pill-critical { background:#1a0a0a; color:#ff4444; }
+
+    /* Results body */
+    .results-body { padding:24px 30px; display:flex; flex-direction:column; gap:22px; }
+    .res-section-title { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin-bottom:12px; padding-bottom:7px; border-bottom:1px solid var(--border); }
+
+    /* Red flags */
+    .flags-list { display:flex; flex-direction:column; gap:8px; }
+    .flag-card { display:flex; align-items:flex-start; gap:12px; padding:13px 15px; border-radius:10px; border:1px solid rgba(220,38,38,0.2); background:#fef9f9; transition:all 0.2s; }
+    .flag-card:hover { transform:translateX(3px); }
+    .flag-icon { width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; }
+    .flag-high     { background:rgba(220,38,38,0.12); color:var(--danger); }
+    .flag-moderate { background:rgba(217,119,6,0.12); color:var(--warning); }
+    .flag-low      { background:rgba(37,99,235,0.12);  color:var(--blue); }
+    .flag-text strong { display:block; font-size:0.875rem; margin-bottom:2px; }
+    .flag-text span { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+    .flag-severity { margin-left:auto; font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:100px; white-space:nowrap; flex-shrink:0; }
+    .sev-high     { background:rgba(220,38,38,0.1); color:var(--danger); }
+    .sev-moderate { background:rgba(217,119,6,0.1); color:var(--warning); }
+    .sev-low      { background:rgba(37,99,235,0.1); color:var(--blue); }
+
+    /* Category bars */
+    .cat-bars { display:flex; flex-direction:column; gap:11px; }
+    .cat-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .cat-name { font-size:0.85rem; font-weight:600; }
+    .cat-pct { font-family:'Syne',sans-serif; font-size:0.82rem; font-weight:700; }
+    .bar-track { height:6px; background:var(--surface-2); border-radius:100px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:100px; width:0%; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Verdict grid */
+    .verdict-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .verdict-card { padding:14px 15px; border-radius:10px; border:1px solid var(--border); display:flex; align-items:flex-start; gap:10px; }
+    .verdict-card.safe { background:#f0fdf4; border-color:rgba(5,150,105,0.2); }
+    .verdict-card.warn { background:#fffbeb; border-color:rgba(217,119,6,0.2); }
+    .verdict-card.bad  { background:#fef2f2; border-color:rgba(220,38,38,0.2); }
+    .verdict-card.info { background:#eff6ff; border-color:rgba(37,99,235,0.2); }
+    .vc-icon { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; }
+    .verdict-card.safe .vc-icon { background:rgba(5,150,105,0.15); color:var(--green); }
+    .verdict-card.warn .vc-icon { background:rgba(217,119,6,0.15); color:var(--warning); }
+    .verdict-card.bad  .vc-icon { background:rgba(220,38,38,0.15); color:var(--danger); }
+    .verdict-card.info .vc-icon { background:rgba(37,99,235,0.15); color:var(--blue); }
+    .vc-text { font-size:0.82rem; font-weight:500; line-height:1.5; }
+    @media(max-width:600px) { .verdict-grid { grid-template-columns:1fr; } }
+
+    /* Actions */
+    .results-actions { display:flex; gap:10px; padding:0 30px 28px; flex-wrap:wrap; }
+    .btn-action { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:10px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; border:none; transition:all 0.2s; }
+    .btn-report  { background:var(--danger); color:white; }
+    .btn-report:hover  { background:#b91c1c; }
+    .btn-save    { background:var(--ink); color:white; }
+    .btn-save:hover    { background:#222; }
+    .btn-new     { background:white; color:var(--ink); border:1.5px solid var(--border); }
+    .btn-new:hover     { background:var(--surface); }
+
+    /* ── SIDE PANEL ── */
+    .info-card { background:white; border:1px solid var(--border); border-radius:18px; overflow:hidden; margin-bottom:20px; }
+    .info-card-head { padding:18px 22px; border-bottom:1px solid var(--border); }
+    .info-card-head h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; }
+    .info-card-head p { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+    .info-list { padding:4px 0; }
+    .info-item { display:flex; align-items:flex-start; gap:12px; padding:13px 22px; border-bottom:1px solid #f5f4f0; }
+    .info-item:last-child { border-bottom:none; }
+    .ii-icon { width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.78rem; flex-shrink:0; }
+    .ii-red    { background:#fef2f2; color:var(--danger); }
+    .ii-orange { background:#fff7ed; color:var(--accent); }
+    .ii-blue   { background:#eff6ff; color:var(--blue); }
+    .ii-green  { background:#f0fdf4; color:var(--green); }
+    .ii-text strong { display:block; font-size:0.82rem; font-weight:600; margin-bottom:1px; }
+    .ii-text span { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+
+    /* Recent scans */
+    .recent-scan { display:flex; align-items:center; gap:12px; padding:12px 22px; border-bottom:1px solid #f5f4f0; }
+    .recent-scan:last-child { border-bottom:none; }
+    .rs-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .rs-safe { background:var(--green); }
+    .rs-mod  { background:var(--warning); }
+    .rs-high { background:var(--danger); }
+    .rs-text { flex:1; }
+    .rs-name { font-size:0.82rem; font-weight:600; }
+    .rs-score { font-size:0.75rem; color:var(--muted); }
+    .rs-badge { font-size:0.68rem; font-weight:700; padding:2px 7px; border-radius:100px; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+    .modal-overlay.open { display:flex; }
+    .modal { background:white; border-radius:16px; padding:28px; max-width:440px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:modalIn 0.2s ease; }
+    @keyframes modalIn { from{transform:scale(0.92);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:8px; }
+    .modal p { font-size:0.875rem; color:var(--muted); margin-bottom:20px; line-height:1.6; }
+    .modal-field { margin-bottom:14px; }
+    .modal-field label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:block; margin-bottom:6px; }
+    .modal-field input, .modal-field textarea { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-family:'DM Sans',sans-serif; font-size:0.875rem; outline:none; }
+    .modal-field input:focus, .modal-field textarea:focus { border-color:var(--danger); }
+    .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+    .btn-modal-cancel { padding:9px 18px; border-radius:9px; border:1.5px solid var(--border); background:white; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; }
+    .btn-modal-submit { padding:9px 18px; border-radius:9px; border:none; background:var(--danger); color:white; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; }
+    .btn-modal-submit:hover { background:#b91c1c; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+          /* ── FOOTER ── */
+        footer { background:var(--surface); border-top:1px solid var(--border); padding:64px 32px 32px; }
+        .footer-inner { max-width:1280px; margin:0 auto; }
+        .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:56px; }
+        .footer-brand .logo { margin-bottom:14px; }
+        .footer-brand p { font-size:0.875rem; color:var(--muted); line-height:1.75; max-width:280px; }
+        .footer-social { display:flex; gap:10px; margin-top:20px; }
+        .social-btn { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--muted); transition:all 0.2s; cursor:pointer; }
+        .social-btn:hover { background:var(--ink); color:white; border-color:var(--ink); }
+        .footer-col h5 { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:18px; color:var(--ink); }
+        .footer-col li { margin-bottom:10px; }
+        .footer-col li a { font-size:0.875rem; color:var(--muted); transition:color 0.2s; }
+        .footer-col li a:hover { color:var(--ink); }
+        .footer-bottom { border-top:1px solid var(--border); padding-top:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+        .footer-bottom p { font-size:0.8rem; color:var(--muted); }
+        .footer-badges { display:flex; gap:10px; flex-wrap:wrap; }
+        .badge { background:white; border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:0.72rem; color:var(--muted); font-weight:500; }
+
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.15); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal">
+    <h3>Report This Listing</h3>
+    <p>Help protect the community by reporting this suspected scam to JobGuard's security team.</p>
+    <div class="modal-field">
+      <label>Company Name <span style="color:var(--danger);">*</span></label>
+      <input type="text" id="report-company" placeholder="e.g. FakeHire Pvt Ltd">
+    </div>
+    <div class="modal-field">
+      <label>Job URL (if any)</label>
+      <input type="text" id="report-url" placeholder="https://...">
+    </div>
+    <div class="modal-field">
+      <label>Reason <span style="color:var(--danger);">*</span></label>
+      <textarea id="report-reason" rows="3" placeholder="Describe why this is suspicious…" style="resize:none;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeReportModal()">Cancel</button>
+      <button class="btn-modal-submit" onclick="submitReport()"><i class="fa-solid fa-flag"></i> Submit Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-icon">✓</span> <span id="toast-msg">Done!</span></div>
+
+<!-- NAVBAR -->
+<header id="main-header">
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      JobGuard
+    </div>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/resume-check" target="_top">Resume Check</a>
+      <a href="/scam-check" target="_top" class="active">Scam Check</a>
+      <a href="/jobs" target="_top">Jobs</a>
+      <a href="/tips" target="_top">Tips</a>
+      <a href="/awareness" target="_top">Awareness</a>
+      <a href="/about" target="_top">About</a>
+      <a href="/contact" target="_top">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <!-- <a href="/login" target="_top" id="nav-login-btn" class="btn-nav btn-nav-ghost hidden">Login</a> -->
+      <a href="/login" target="_top" id="nav-signup-btn" class="btn-nav btn-nav-primary hidden">Get Started</a>
+      <div id="nav-user-profile" class="user-profile hidden">
+        <div class="avatar" id="nav-avatar">U</div>
+        <div class="dropdown-menu">
+          <a href="/profile" target="_top" class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</a>
+          <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+          <a href="#" onclick="logoutUser();return false;" class="dropdown-item danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+      <button class="menu-toggle" id="menu-toggle"><i class="fa-solid fa-bars" id="menu-icon"></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="/resume-check" target="_top"><i class="fa-regular fa-file-lines"></i> Resume Check</a>
+  <a href="/scam-check" target="_top"><i class="fa-solid fa-shield-virus"></i> Scam Check</a>
+  <a href="/jobs" target="_top"><i class="fa-solid fa-briefcase"></i> Jobs</a>
+  <a href="/about" target="_top"><i class="fa-solid fa-circle-info"></i> About</a>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="page-hero-tag"><span class="dot"></span> Live Threat Detection Engine</div>
+  <h1>Job Scam Detection</h1>
+  <p>Paste job text, drop a URL or social profile link, or upload a file. Our multi-layer engine analyzes for 50+ fraud patterns in seconds.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">50+</div><div class="hero-stat-lbl">Scam Signals</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-lbl">Detection Layers</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">100%</div><div class="hero-stat-lbl">Free & Private</div></div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="page-body">
+  <div class="page-inner">
+
+    <!-- LEFT: Detection Card -->
+    <div>
+      <div class="card" id="scan-card">
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+          <div class="mode-tab active" id="tab-text" onclick="switchTab('text')">
+            <i class="fa-solid fa-align-left"></i> Job Text
+          </div>
+          <div class="mode-tab" id="tab-url" onclick="switchTab('url')">
+            <i class="fa-solid fa-link"></i> URL / Profile
+          </div>
+          <div class="mode-tab" id="tab-file" onclick="switchTab('file')">
+            <i class="fa-solid fa-file-lines"></i> Document
+          </div>
+        </div>
+
+        <!-- Text Panel -->
+        <div class="input-panel active" id="panel-text">
+          <div class="card-pad" style="padding-top:18px;">
+            <label class="form-label">Paste job description or message</label>
+            <textarea class="form-textarea" id="text-input"
+                      placeholder="Paste the full job posting, offer letter, WhatsApp message, email, or any suspicious text here…&#10;&#10;Our engine checks for payment requests, unrealistic promises, vague details, suspicious email domains, and 40+ more patterns."></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+              <span id="char-count" style="font-size:0.75rem;color:var(--muted);">0 characters</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- URL / Profile Panel -->
+        <div class="input-panel" id="panel-url">
+          <div class="card-pad" style="padding-top:18px;">
+            <label class="form-label">Job URL, Social Profile, or Company Link</label>
+            <div class="url-input-wrap">
+              <i class="fa-solid fa-globe"></i>
+              <input type="text" class="form-input" id="url-input"
+                     placeholder="https://linkedin.com/jobs/… or https://naukri.com/… or bit.ly/…">
+            </div>
+            <div class="profile-hint">
+              <span style="font-size:0.75rem;">Quick examples:</span>
+              <span class="profile-hint-chip" onclick="pasteExample('https://wa.me/918888888888?job=urgent-hiring')">WhatsApp Link</span>
+              <span class="profile-hint-chip" onclick="pasteExample('https://bit.ly/fake-job-offer')">Short URL</span>
+              <span class="profile-hint-chip" onclick="pasteExample('https://t.me/urgenthiringjobs')">Telegram</span>
+              <span class="profile-hint-chip" onclick="pasteExample('https://internshala.com/internship/detail/12345')">Internshala</span>
+            </div>
+            <div style="margin-top:14px; padding:12px 14px; background:var(--surface); border-radius:9px; font-size:0.8rem; color:var(--muted); display:flex; gap:8px; align-items:flex-start;">
+              <i class="fa-solid fa-circle-info" style="color:var(--blue);margin-top:2px;flex-shrink:0;"></i>
+              <span>We analyze the URL structure, domain reputation, platform, and extracted text patterns. LinkedIn, Naukri, Indeed, Internshala, WhatsApp, Telegram, Glassdoor links are all supported.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Panel -->
+        <div class="input-panel" id="panel-file">
+          <div class="card-pad" style="padding-top:18px;">
+            <label class="form-label">Upload offer letter, job PDF, screenshot text, or .txt file</label>
+            <div class="file-drop" id="file-drop"
+                 ondragover="fileDragOver(event)"
+                 ondragleave="fileDragLeave(event)"
+                 ondrop="fileDrop(event)"
+                 onclick="document.getElementById('file-input-hidden').click()">
+              <div class="file-drop-icon"><i class="fa-solid fa-file-shield"></i></div>
+              <h4>Drop your file here</h4>
+              <p>PDF, DOC, DOCX, TXT, PNG, JPG supported (max 5MB)</p>
+              <button type="button" class="btn-browse-sm" onclick="event.stopPropagation();document.getElementById('file-input-hidden').click()">
+                <i class="fa-solid fa-folder-open"></i> Browse
+              </button>
+              <input type="file" id="file-input-hidden" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" hidden>
+            </div>
+            <div class="file-preview-bar" id="file-preview-bar">
+              <div class="fpb-icon"><i class="fa-regular fa-file-lines"></i></div>
+              <div class="fpb-name" id="fpb-name">file.pdf</div>
+              <button class="fpb-remove" onclick="clearFile()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider + Scan Button -->
+        <div class="card-divider" style="margin:0 30px;"></div>
+        <div class="analyze-btn-wrap">
+          <button class="btn-scan" id="btn-scan" onclick="startScan()">
+            <i class="fa-solid fa-shield-virus"></i> Analyze for Scams
+          </button>
+        </div>
+
+        <!-- Scan Progress -->
+        <div class="scan-progress" id="scan-progress">
+          <div class="scan-bar-label">
+            <span id="progress-label">Initializing…</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-fill" id="progress-bar"></div></div>
+          <div class="scan-checks" id="scan-checks"></div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="results-section">
+          <div class="card-divider"></div>
+
+          <!-- Risk Hero -->
+          <div class="risk-hero" id="risk-hero">
+            <div class="risk-gauge">
+              <svg class="risk-gauge-svg" viewBox="0 0 80 80">
+                <circle class="rg-bg" cx="40" cy="40" r="35"/>
+                <circle class="rg-fill" id="rg-fill" cx="40" cy="40" r="35"/>
+              </svg>
+              <div class="risk-gauge-text">
+                <div class="rg-num" id="rg-num">0</div>
+                <div class="rg-lbl">Risk</div>
+              </div>
+            </div>
+            <div class="risk-info">
+              <h2 id="risk-verdict">Analyzing…</h2>
+              <p id="risk-desc"></p>
+              <div id="risk-level-pill"></div>
+            </div>
+          </div>
+
+          <div class="results-body">
+
+            <!-- Category breakdown -->
+            <div>
+              <div class="res-section-title">Risk Category Breakdown</div>
+              <div class="cat-bars" id="cat-bars"></div>
+            </div>
+
+            <!-- Red flags -->
+            <div id="flags-section">
+              <div class="res-section-title">Detected Red Flags</div>
+              <div class="flags-list" id="flags-list"></div>
+            </div>
+
+            <!-- Verdict checks -->
+            <div>
+              <div class="res-section-title">Detailed Verdict</div>
+              <div class="verdict-grid" id="verdict-grid"></div>
+            </div>
+
+          </div>
+
+          <!-- Result Actions -->
+          <div class="results-actions">
+            <button class="btn-action btn-report" id="btn-report" onclick="openReportModal()" style="display:none;">
+              <i class="fa-solid fa-flag"></i> Report to JobGuard
+            </button>
+            <button class="btn-action btn-save" onclick="saveToProfile()">
+              <i class="fa-solid fa-floppy-disk"></i> Save to Profile
+            </button>
+            <button class="btn-action btn-new" onclick="resetScan()">
+              <i class="fa-solid fa-rotate-left"></i> New Scan
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Info Sidebar -->
+    <div>
+
+      <!-- Scam Signals -->
+      <div class="info-card">
+        <div class="info-card-head">
+          <h4><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);margin-right:7px;"></i>Top Scam Red Flags</h4>
+          <p>What our engine looks for</p>
+        </div>
+        <div class="info-list">
+          <div class="info-item"><div class="ii-icon ii-red"><i class="fa-solid fa-money-bill"></i></div><div class="ii-text"><strong>Upfront Payment</strong><span>Registration fee, processing charge, or deposit required</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-orange"><i class="fa-solid fa-bolt"></i></div><div class="ii-text"><strong>Urgency Pressure</strong><span>"Immediate joining", "last 2 seats", "reply in 1 hour"</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-red"><i class="fa-solid fa-envelope"></i></div><div class="ii-text"><strong>Personal Email Domain</strong><span>Recruiters using @gmail, @yahoo, @outlook</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-orange"><i class="fa-solid fa-star"></i></div><div class="ii-text"><strong>Unrealistic Salary</strong><span>₹50,000/week, work from home ₹5 lakh/month promises</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-blue"><i class="fa-brands fa-whatsapp"></i></div><div class="ii-text"><strong>Informal Channels</strong><span>WhatsApp/Telegram only hiring — avoiding official email</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-red"><i class="fa-solid fa-link-slash"></i></div><div class="ii-text"><strong>URL Masking</strong><span>bit.ly, tinyurl, or suspicious non-standard domains</span></div></div>
+        </div>
+      </div>
+
+      <!-- Recent Scans -->
+      <div class="info-card" id="recent-scans-card">
+        <div class="info-card-head">
+          <h4><i class="fa-solid fa-clock-rotate-left" style="color:var(--blue);margin-right:7px;"></i>Your Recent Scans</h4>
+          <p>Last 5 checks you ran</p>
+        </div>
+        <div id="recent-scans-list">
+          <div style="padding:20px 22px;font-size:0.82rem;color:var(--muted);">No scans yet. Run your first check above.</div>
+        </div>
+      </div>
+
+      <!-- Protection Tips -->
+      <div class="info-card">
+        <div class="info-card-head">
+          <h4><i class="fa-solid fa-shield-check" style="color:var(--green);margin-right:7px;"></i>Stay Protected</h4>
+        </div>
+        <div class="info-list">
+          <div class="info-item"><div class="ii-icon ii-green"><i class="fa-solid fa-check"></i></div><div class="ii-text"><strong>Verify company domains</strong><span>Check if the recruiter email matches the company website domain</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-green"><i class="fa-solid fa-check"></i></div><div class="ii-text"><strong>Never pay to work</strong><span>Legitimate companies never ask for registration fees or deposits</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-green"><i class="fa-solid fa-check"></i></div><div class="ii-text"><strong>Research before applying</strong><span>Google the company name + "scam" or "review" before responding</span></div></div>
+          <div class="info-item"><div class="ii-icon ii-green"><i class="fa-solid fa-check"></i></div><div class="ii-text"><strong>Use official platforms</strong><span>Prefer LinkedIn, Naukri, Indeed, or company career pages</span></div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="logo">
+                    <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+                    JobGuard
+                </div>
+                <p>Your trusted companion for resume checks, scam detection, and genuine job opportunities — built for Indian students & graduates.</p>
+                <div class="footer-social">
+                    <div class="social-btn" title="LinkedIn" onclick="showToast('LinkedIn page coming soon!')"><i class="fa-brands fa-linkedin-in"></i></div>
+                    <div class="social-btn" title="Twitter/X" onclick="showToast('Twitter/X page coming soon!')"><i class="fa-brands fa-x-twitter"></i></div>
+                    <div class="social-btn" title="Instagram" onclick="showToast('Instagram page coming soon!')"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="social-btn" title="GitHub" onclick="showToast('GitHub repo coming soon!')"><i class="fa-brands fa-github"></i></div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>Tools</h5>
+                <ul>
+                    <li><a href="/resume-check" target="_top">Resume Check</a></li>
+                    <li><a href="/scam-check" target="_top">Scam Check</a></li>
+                    <li><a href="/jobs" target="_top">Job Board</a></li>
+                    <li><a href="/tips" target="_top">Resume Tips</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="/about" target="_top">About Us</a></li>
+                    <li><a href="/contact" target="_top">Contact</a></li>
+                    <li><a href="/awareness" target="_top">Scam Awareness</a></li>
+                    <li><a href="#" onclick="showToast('Blog launching soon!');return false;">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Legal</h5>
+                <ul>
+                    <li><a href="#" onclick="showToast('Privacy Policy coming soon!');return false;">Privacy Policy</a></li>
+                    <li><a href="#" onclick="showToast('Terms coming soon!');return false;">Terms of Service</a></li>
+                    <li><a href="#" onclick="showToast('Cookie Policy coming soon!');return false;">Cookie Policy</a></li>
+                    <li><a href="/contact" target="_top">Report an Issue</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 JobGuard. All rights reserved. &nbsp;·&nbsp; A College Project.</p>
+            <div class="footer-badges">
+                <span class="badge">🔒 Secure</span>
+                <span class="badge">✅ Free to Use</span>
+                <span class="badge">🇮🇳 Made in India</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  const API = "http://localhost:5000";
+  let activeTab = "text";
+  let uploadedFileContent = "";
+  let uploadedFileName = "";
+  let lastResult = null;
+
+  // ══════════════════════════════════════
+  //  BOOT
+  // ══════════════════════════════════════
+  document.addEventListener("DOMContentLoaded", () => {
+    initNavAuth();
+    initMobileMenu();
+    initScrollHeader();
+    loadRecentScans();
+
+    document.getElementById("text-input").addEventListener("input", function() {
+      document.getElementById("char-count").textContent = this.value.length + " characters";
+    });
+    document.getElementById("file-input-hidden").addEventListener("change", handleFileSelect);
+  });
+  // Add this inside your DOMContentLoaded listener or initNavAuth function
+  const profileTrigger = document.getElementById("nav-user-profile");
+
+  profileTrigger.addEventListener("click", function(e) {
+    // This toggles a class if you want to force it to stay open on click
+    this.classList.toggle("is-active");
+    e.stopPropagation();
+  });
+
+  // Close when clicking anywhere else on the page
+  document.addEventListener("click", () => {
+    profileTrigger.classList.remove("is-active");
+  });
+
+  // ══════════════════════════════════════
+  //  NAV
+  // ══════════════════════════════════════
+  function initNavAuth() {
+    const email = localStorage.getItem("jobguard_session");
+    const name  = localStorage.getItem("jobguard_name") || email;
+    const login = document.getElementById("nav-login-btn");
+    const signup= document.getElementById("nav-signup-btn");
+    const prof  = document.getElementById("nav-user-profile");
+    const av    = document.getElementById("nav-avatar");
+    if (email) {
+      login?.classList.add("hidden"); signup?.classList.add("hidden");
+      prof?.classList.remove("hidden");
+      if (av && name) av.textContent = name.charAt(0).toUpperCase();
+    } else {
+      login?.classList.remove("hidden"); signup?.classList.remove("hidden");
+      prof?.classList.add("hidden");
+    }
+  }
+  function initScrollHeader() {
+    window.addEventListener("scroll", () => {
+      document.getElementById("main-header").classList.toggle("scrolled", window.scrollY > 20);
+    }, { passive:true });
+  }
+  function initMobileMenu() {
+    const toggle = document.getElementById("menu-toggle");
+    const icon   = document.getElementById("menu-icon");
+    const nav    = document.getElementById("mobile-nav");
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+    });
+  }
+  function logoutUser() {
+    localStorage.removeItem("jobguard_session");
+    localStorage.removeItem("jobguard_name");
+    window.location.href = "Home.html";
+  }
+  function pasteExample(url) {
+    document.getElementById("url-input").value = url;
+    document.getElementById("url-input").focus();
+  }
+
+  // ══════════════════════════════════════
+  //  TAB SWITCHING
+  // ══════════════════════════════════════
+  function switchTab(tab) {
+    activeTab = tab;
+    ["text","url","file"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+      document.getElementById(`panel-${t}`).classList.toggle("active", t === tab);
+    });
+    document.getElementById("results-section").classList.remove("show");
+    document.getElementById("scan-progress").classList.remove("show");
+  }
+
+  // ══════════════════════════════════════
+  //  FILE HANDLING
+  // ══════════════════════════════════════
+  function fileDragOver(e) { e.preventDefault(); document.getElementById("file-drop").classList.add("drag-over"); }
+  function fileDragLeave()  { document.getElementById("file-drop").classList.remove("drag-over"); }
+  function fileDrop(e) { e.preventDefault(); fileDragLeave(); const f = e.dataTransfer.files[0]; if(f) processUploadedFile(f); }
+  function handleFileSelect(e) { const f = e.target.files[0]; if(f) processUploadedFile(f); }
+  function clearFile() {
+    uploadedFileContent = ""; uploadedFileName = "";
+    document.getElementById("file-input-hidden").value = "";
+    document.getElementById("file-preview-bar").classList.remove("show");
+    document.getElementById("file-drop").classList.remove("has-file");
+  }
+
+  async function processUploadedFile(file) {
+    if (file.size > 5 * 1024 * 1024) { showToast("File must be under 5MB", "✗"); return; }
+    uploadedFileName = file.name;
+    document.getElementById("fpb-name").textContent = file.name;
+    document.getElementById("file-preview-bar").classList.add("show");
+    document.getElementById("file-drop").classList.add("has-file");
+    uploadedFileContent = await readFileAsText(file);
+    showToast(`File "${file.name}" loaded (${formatBytes(file.size)})`, "✓");
+  }
+
+  async function readFileAsText(file) {
+    return new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const result = e.target.result;
+        if (typeof result === "string") { resolve(result); return; }
+        // Binary (PDF/DOC/image) — extract printable ASCII
+        const bytes = new Uint8Array(result);
+        let text = "";
+        for (let i = 0; i < bytes.length; i++) {
+          const c = bytes[i];
+          if ((c >= 32 && c <= 126) || c === 10 || c === 13) text += String.fromCharCode(c);
+          else if (c === 0) text += " ";
+        }
+        resolve(text.replace(/\s+/g, " ").trim());
+      };
+      reader.onerror = () => resolve("");
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (["txt"].includes(ext)) reader.readAsText(file);
+      else reader.readAsArrayBuffer(file);
+    });
+  }
+
+  // ══════════════════════════════════════
+  //  SCAN STEPS CONFIG
+  // ══════════════════════════════════════
+  const SCAN_STEPS = [
+    { id:"s1", label:"Content extraction",       desc:"Parsing input for analyzable text" },
+    { id:"s2", label:"Domain & URL analysis",    desc:"Checking link reputation & structure" },
+    { id:"s3", label:"Payment trigger scan",     desc:"Detecting financial scam patterns" },
+    { id:"s4", label:"Language pattern scan",    desc:"Checking urgency, promises & deception" },
+    { id:"s5", label:"Platform & channel check", desc:"Evaluating communication channels" },
+    { id:"s6", label:"Risk score computation",   desc:"Generating final threat assessment" },
+  ];
+
+  // ══════════════════════════════════════
+  //  START SCAN
+  // ══════════════════════════════════════
+  async function startScan() {
+  const user = localStorage.getItem("jobguard_session");
+
+  if (!user) {
+    showToast("Please login first to analyze scams", "⚠");
+
+    setTimeout(() => {
+      window.location.href = "/login";
+    }, 1500);
+
+    return;
+  }
+
+  let input = "";
+  let urlVal = "";
+
+  if (activeTab === "text") {
+    input = document.getElementById("text-input").value.trim();
+    if (!input) { showToast("Please paste some text to analyze", "ℹ"); return; }
+  } else if (activeTab === "url") {
+    urlVal = document.getElementById("url-input").value.trim();
+    if (!urlVal) { showToast("Please enter a URL to analyze", "ℹ"); return; }
+    input = urlVal;
+  } else if (activeTab === "file") {
+    if (!uploadedFileContent) { showToast("Please upload a file first", "ℹ"); return; }
+    input = uploadedFileContent;
+  }
+
+  // Reset UI
+  document.getElementById("results-section").classList.remove("show");
+  document.getElementById("btn-scan").disabled = true;
+  document.getElementById("btn-scan").classList.add("scanning");
+  document.getElementById("btn-scan").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Scanning…';
+
+  // Show progress
+  buildProgressUI();
+  document.getElementById("scan-progress").classList.add("show");
+  document.getElementById("scan-progress").scrollIntoView({ behavior:"smooth", block:"nearest" });
+
+  try {
+    // Try backend
+    let result;
+    await animateStep(0, 2); // Steps 1-2 while waiting
+
+    try {
+      const res = await fetch(`${API}/api/analyze-scam`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: input, type: activeTab, url: urlVal })
+      });
+      if (!res.ok) throw new Error("Server error");
+      const raw = await res.json();
+
+      await animateStep(2, 5);
+
+      // ✅ If gemini AI responded — use directly, no enrichment needed
+      if (raw.source === 'gemini-ai') {
+        result = raw;
+      } else {
+        // Enrich backend result with client-side detail
+        result = enrichResult(raw, input, urlVal);
+      }
+
+    } catch(serverErr) {
+      console.warn("Backend unavailable, using client engine:", serverErr.message);
+      await animateStep(2, 5);
+      result = clientSideAnalysis(input, urlVal, activeTab);
+      result._offline = true;
+    }
+
+    await animateStep(5, 6);
+
+    lastResult = result;
+    renderResults(result);
+    saveRecentScan(result, input, urlVal);
+
+  } finally {
+    document.getElementById("btn-scan").disabled = false;
+    document.getElementById("btn-scan").classList.remove("scanning");
+    document.getElementById("btn-scan").innerHTML = '<i class="fa-solid fa-rotate-right"></i> Re-scan';
+  }
+}
+//══════════════════════════════════════
+  //  PROGRESS ANIMATION
+  // ══════════════════════════════════════
+  function buildProgressUI() {
+    document.getElementById("scan-checks").innerHTML = SCAN_STEPS.map((s, i) => `
+    <div class="scan-check" id="sc-${i}">
+      <div class="sck-dot" id="scd-${i}"><i class="fa-solid fa-circle" style="font-size:0.35rem;"></i></div>
+      <span id="scl-${i}">${s.label}</span>
+    </div>`).join("");
+    document.getElementById("progress-bar").style.width = "0%";
+  }
+
+  async function animateStep(from, to) {
+    for (let i = from; i < to; i++) {
+      const row = document.getElementById(`sc-${i}`);
+      const dot = document.getElementById(`scd-${i}`);
+      const lbl = document.getElementById(`scl-${i}`);
+      if (!row) continue;
+      row.className = "scan-check active";
+      dot.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size:0.65rem;"></i>';
+      document.getElementById("progress-label").textContent = SCAN_STEPS[i].desc;
+      const pct = Math.round(((i + 1) / SCAN_STEPS.length) * 100);
+      document.getElementById("progress-pct").textContent = pct + "%";
+      document.getElementById("progress-bar").style.width = pct + "%";
+      await sleep(400 + Math.random() * 350);
+      row.className = "scan-check done";
+      dot.innerHTML = '<i class="fa-solid fa-check" style="font-size:0.65rem;"></i>';
+    }
+  }
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ══════════════════════════════════════
+  //  CLIENT-SIDE ANALYSIS ENGINE
+  // ══════════════════════════════════════
+
+  // ── Rule set (weights add up to 100 max risk) ──
+  const RULES = [
+    // Financial fraud
+    { regex:/registration fee|processing fee|security deposit|joining fee|training fee|refundable deposit/i, weight:35, severity:"high", category:"Financial", label:"Upfront Payment Requested", detail:"Legitimate employers never ask candidates for money. This is the #1 scam indicator." },
+    { regex:/pay.*get job|payment.*joining|fee.*apply|deposit.*start/i, weight:30, severity:"high", category:"Financial", label:"Pay-to-Work Pattern", detail:"Requiring payment to receive a job offer is always fraudulent." },
+    { regex:/earn.*\d{4,}.*month|₹\s?\d{5,}.*week|dollar.*\d{4,}.*day|lakh.*month.*work from home/i, weight:25, severity:"high", category:"Financial", label:"Unrealistic Salary Promise", detail:"Promises of extremely high earnings with no experience required are hallmarks of scams." },
+
+    // Communication red flags
+    { regex:/@gmail\.com|@yahoo\.com|@hotmail\.com|@outlook\.com|@rediffmail\.com/i, weight:15, severity:"moderate", category:"Communication", label:"Personal Email Address Used", detail:"Genuine companies use corporate email domains, not free providers." },
+    { regex:/whatsapp only|contact on whatsapp|reply on telegram|signal me|send cv on telegram/i, weight:20, severity:"high", category:"Communication", label:"Informal Channel Recruitment", detail:"Avoiding official email in favor of WhatsApp/Telegram is a major red flag." },
+    { regex:/wa\.me\/|t\.me\/|telegram\.me\//i, weight:18, severity:"high", category:"Communication", label:"Direct Messaging Platform Link", detail:"Scammers prefer messaging apps to avoid traceable email trails." },
+
+    // Urgency & pressure
+    { regex:/urgent.*hiring|immediate.*join|hire.*today|joining.*today|only \d+ seats? left|last \d+ positions?/i, weight:18, severity:"moderate", category:"Urgency", label:"High-Pressure Urgency Tactics", detail:"Creating false urgency is a manipulation technique used to prevent victims from researching." },
+    { regex:/limited.*time.*offer|offer.*expires.*\d+.*hour|respond.*within.*24|reply.*immediately/i, weight:15, severity:"moderate", category:"Urgency", label:"Artificial Deadline Pressure", detail:"Real job offers allow candidates reasonable time to decide." },
+
+    // Interview bypass
+    { regex:/no interview|hired.*without.*interview|direct.*selection|guaranteed.*job|100% placement/i, weight:22, severity:"high", category:"Process", label:"Interview Bypass Promised", detail:"Claims of hiring without any screening process are deceptive." },
+    { regex:/work from home.*no experience|fresher.*\d{4,}.*salary|no.*qualification.*required/i, weight:20, severity:"high", category:"Process", label:"No-Experience High-Pay Claim", detail:"Offers promising high pay with zero requirements are almost always fraudulent." },
+
+    // URL / link analysis
+    { regex:/bit\.ly\/|tinyurl\.com\/|goo\.gl\/|t\.co\/|ow\.ly\/|clck\.ru\//i, weight:20, severity:"moderate", category:"URL", label:"Masked / Shortened URL Detected", detail:"Legitimate job postings don't need URL shorteners to hide the actual destination." },
+    { regex:/apply.*now.*free.*work|click.*here.*\d{5,}.*month|click.*link.*earn/i, weight:25, severity:"high", category:"URL", label:"Clickbait Earning Link Pattern", detail:"This pattern matches known phishing and scam job link styles." },
+
+    // Identity extraction
+    { regex:/send.*aadhaar|attach.*pan card|send.*passport.*apply|upload.*bank.*details.*apply/i, weight:30, severity:"high", category:"Identity", label:"Sensitive Document Request", detail:"No legitimate employer asks for Aadhaar, PAN, or bank details during application." },
+    { regex:/share.*otp|verify.*otp.*get job|otp.*required.*register/i, weight:35, severity:"high", category:"Identity", label:"OTP / Account Verification Scam", detail:"Asking for OTPs is a phishing tactic used to take over accounts." },
+
+    // Platform-specific
+    { regex:/naukri.*copy|fake.*linkedin|impersonat|we are from (tata|infosys|wipro|accenture).*(whatsapp|gmail)/i, weight:28, severity:"high", category:"Identity", label:"Company Impersonation", detail:"Fraudsters frequently pose as employees of known companies to build trust." },
+    { regex:/mlm|multi.?level|pyramid scheme|refer.*earn|join.*team.*earn.*per referral/i, weight:30, severity:"high", category:"Scheme", label:"MLM / Pyramid Scheme Pattern", detail:"Multi-level marketing disguised as employment is not a genuine job offer." },
+
+    // Vague / suspicious language
+    { regex:/confidential.*job|secret.*project.*apply|private.*hiring.*limited/i, weight:12, severity:"moderate", category:"Language", label:"Suspicious Confidentiality Language", detail:"Vague 'secret' job offers are often used to build intrigue before the scam is revealed." },
+    { regex:/data entry.*home.*\d{4,}|typing.*job.*earn.*daily|task.*complete.*pay/i, weight:22, severity:"high", category:"Scheme", label:"Fake Online Task Job Pattern", detail:"'Pay-per-task' or 'data entry from home' jobs are among the most common online scams." },
+    
+    // Fake certifications
+{ regex:/aicte.*certified|iso.*certified|stem.*certified|ugc.*approved.*internship|aicte.*approved.*course/i, 
+  weight:25, severity:"high", category:"Certification", 
+  label:"Fake/Unverified Certification Claim", 
+  detail:"AICTE/ISO certification claims on paid internships are commonly fabricated to appear legitimate." },
+
+// Scholarship bait
+{ regex:/scholarship.*slot|scholarship.*apply|limited.*scholarship|scholarship.*seat/i, 
+  weight:20, severity:"high", category:"Financial", 
+  label:"Scholarship Bait Tactic", 
+  detail:"Offering 'scholarship slots' is a common trick to make paid programs seem free initially." },
+
+// Paid internship / training fee hidden
+{ regex:/training.*internship.*program|internship.*program.*register|secure.*slot|submit.*application.*internship/i, 
+  weight:18, severity:"moderate", category:"Financial", 
+  label:"Paid Internship Program Pattern", 
+  detail:"Training + Internship combos often charge fees. Legitimate internships are always free." },
+
+// Urgency - limited seats
+{ regex:/seats.*limited|limited.*seats|first.come.*first|batch.*filling.*fast|last.*few.*seats/i, 
+  weight:18, severity:"moderate", category:"Urgency", 
+  label:"Limited Seats Pressure Tactic", 
+  detail:"Artificial scarcity is a manipulation tactic to rush decisions without proper research." },
+
+// Unrealistic job promises
+{ regex:/job.*leads.*mnc|placement.*assistance.*mnc|100.*placement|guaranteed.*placement|mnc.*startups.*hiring/i, 
+  weight:20, severity:"high", category:"Process", 
+  label:"Unrealistic Placement Guarantee", 
+  detail:"Promising job leads from MNCs without any screening is misleading and unverifiable." },
+
+// LOR bait
+{ regex:/letter of recommendation|lor.*internship|recommendation.*letter.*program/i, 
+  weight:12, severity:"moderate", category:"Language", 
+  label:"LOR as Incentive Bait", 
+  detail:"Offering LORs to attract paid program signups is a common student-targeting tactic." },
+
+// Certificate bait
+{ regex:/certificate.*internship|internship.*certificate|certified.*course.*apply/i, 
+  weight:15, severity:"moderate", category:"Certification", 
+  label:"Certificate as Selling Point", 
+  detail:"Legitimate internships provide certificates as standard — using it as a selling point suggests a paid scheme." },
+    
+  ];
+
+  // Platform trust scoring
+  const PLATFORM_TRUST = {
+    "linkedin.com":  90, "naukri.com":     85, "indeed.com":    85,
+    "glassdoor.com": 80, "internshala.com":80, "shine.com":     75,
+    "monster.com":   75, "foundit.in":      75, "wellfound.com": 80,
+    "simplyhired.com":70,"freshersworld.com":65,
+    "telegram.org":  20, "t.me":           20,  "wa.me":         15,
+    "bit.ly":        25, "tinyurl.com":    25,  "goo.gl":        20,
+    "wix.com":       30, "weebly.com":     30,  "blogspot.com":  30,
+  };
+
+  function getPlatformTrust(url) {
+    if (!url) return null;
+    try {
+      const host = new URL(url.startsWith("http") ? url : "https://" + url).hostname.replace("www.","");
+      for (const [domain, score] of Object.entries(PLATFORM_TRUST)) {
+        if (host.includes(domain)) return { domain: host, score };
+      }
+      return { domain: host, score: 50 };
+    } catch { return null; }
+  }
+
+  function clientSideAnalysis(text, url, mode) {
+    const combined = (text + " " + (url || "")).toLowerCase();
+    let score = 0;
+    const flags = [];
+    const categories = {};
+
+    RULES.forEach(rule => {
+      if (rule.regex.test(combined)) {
+        score += rule.weight;
+        flags.push({ severity: rule.severity, category: rule.category, label: rule.label, detail: rule.detail, weight: rule.weight });
+        categories[rule.category] = (categories[rule.category] || 0) + rule.weight;
+      }
+    });
+
+    // Platform trust analysis
+    const platformInfo = getPlatformTrust(url);
+    if (platformInfo) {
+      const deduction = Math.round((100 - platformInfo.score) / 5);
+      score += deduction;
+      if (platformInfo.score < 40) {
+        flags.push({ severity:"high", category:"URL", label:`Untrusted Platform: ${platformInfo.domain}`, detail:`This platform has a low trust score (${platformInfo.score}/100) for job postings.`, weight:deduction });
+      } else if (platformInfo.score >= 75) {
+        flags.push({ severity:"info", category:"URL", label:`Trusted Platform: ${platformInfo.domain}`, detail:`This is a recognized job platform (trust score: ${platformInfo.score}/100).`, weight:0 });
+      }
+    }
+
+    // Content length check
+    const words = text.trim().split(/\s+/).filter(w => w.length > 2).length;
+    if (mode === "text" && words < 20) {
+      flags.push({ severity:"moderate", category:"Content", label:"Very Short Content", detail:"The input is too brief for a thorough analysis. Paste the full job description for accuracy.", weight:5 });
+      score += 5;
+    }
+
+    score = Math.min(100, Math.max(0, score));
+
+    // Category breakdown for chart
+    const catKeys = ["Financial","Communication","Urgency","Process","URL","Identity","Scheme","Language","Content"];
+    const catScores = catKeys.map(k => ({
+      name: k,
+      score: Math.min(100, Math.round((categories[k] || 0) * 1.5))
+    }));
+
+    const riskLevel =
+            score >= 70 ? "CRITICAL RISK" :
+                    score >= 45 ? "HIGH RISK" :
+                            score >= 20 ? "MODERATE RISK" : "LOW RISK";
+
+    const message =
+            score >= 70 ? "This appears to be a scam. Do NOT engage." :
+                    score >= 45 ? "Multiple red flags detected. Proceed with extreme caution." :
+                            score >= 20 ? "Some suspicious signals found. Verify before applying." :
+                                    "No major red flags detected. Looks reasonably safe.";
+
+    // Verdict cards
+    const verdict = buildVerdictCards(flags, score, platformInfo);
+
+    return { score, riskLevel, message, flags, catScores, verdict, platformInfo, source:"client" };
+  }
+
+  function enrichResult(raw, text, url) {
+    // Backend gives basic score + redFlags array — we add full breakdown on client
+    const clientResult = clientSideAnalysis(text, url, activeTab);
+    // Merge: take higher score, combine flags
+    const mergedScore = Math.max(raw.score || 0, clientResult.score);
+    const backendFlags = (raw.redFlags || []).map(f => ({ severity:"moderate", category:"Backend", label:f, detail:"", weight:5 }));
+    const allFlags = [...clientResult.flags, ...backendFlags.filter(bf => !clientResult.flags.some(cf => cf.label === bf.label))];
+    return {
+      ...clientResult,
+      score: Math.min(100, mergedScore),
+      riskLevel: raw.riskLevel || clientResult.riskLevel,
+      message: raw.riskLevel ? `${raw.riskLevel} — ${clientResult.message}` : clientResult.message,
+      flags: allFlags,
+      source: "backend+client"
+    };
+  }
+
+  function buildVerdictCards(flags, score, platformInfo) {
+    const cards = [];
+    const has = (cat) => flags.some(f => f.category === cat);
+    const high = flags.filter(f => f.severity === "high").length;
+
+    cards.push({ type: high === 0 ? "safe" : high <= 2 ? "warn" : "bad", icon: high === 0 ? "fa-shield-check" : "fa-triangle-exclamation", text: `${high} high-severity flag${high !== 1 ? "s" : ""} detected` });
+    cards.push({ type: has("Financial") ? "bad" : "safe", icon: "fa-money-bill", text: has("Financial") ? "Payment/fee requests found" : "No payment requests detected" });
+    cards.push({ type: has("Communication") ? "warn" : "safe", icon: "fa-envelope", text: has("Communication") ? "Suspicious communication channels" : "Communication channels appear normal" });
+    cards.push({ type: has("Identity") ? "bad" : "safe", icon: "fa-id-card", text: has("Identity") ? "Document/credential extraction attempt" : "No identity theft patterns found" });
+    cards.push({ type: has("Urgency") ? "warn" : "safe", icon: "fa-clock", text: has("Urgency") ? "Urgency manipulation detected" : "No pressure tactics found" });
+    cards.push({ type: platformInfo && platformInfo.score < 40 ? "bad" : platformInfo && platformInfo.score >= 70 ? "safe" : "info", icon: "fa-globe", text: platformInfo ? `Platform trust: ${platformInfo.score}/100` : "Platform not analyzed" });
+    cards.push({ type: score < 20 ? "safe" : score < 45 ? "warn" : "bad", icon: "fa-chart-line", text: `Overall risk score: ${score}/100` });
+    cards.push({ type: has("Scheme") ? "bad" : "safe", icon: "fa-network-wired", text: has("Scheme") ? "MLM / scam scheme pattern found" : "No MLM or pyramid scheme detected" });
+
+    return cards;
+  }
+
+  // ══════════════════════════════════════
+  //  RENDER RESULTS
+  // ══════════════════════════════════════
+  function renderResults(result) {
+    const score = result.score || 0;
+    const circumference = 2 * Math.PI * 35; // r=35
+    const ring = document.getElementById("rg-fill");
+    const offset = circumference - (score / 100) * circumference;
+    const color = score >= 70 ? "#dc2626" : score >= 45 ? "#d97706" : score >= 20 ? "#2563eb" : "#059669";
+    ring.style.stroke = color;
+    ring.style.strokeDasharray = circumference;
+    setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+    // Animated counter
+    const numEl = document.getElementById("rg-num");
+    numEl.style.color = color;
+    let cur = 0, step = Math.max(1, Math.ceil(score / 30));
+    const t = setInterval(() => { cur = Math.min(cur + step, score); numEl.textContent = cur; if(cur >= score) clearInterval(t); }, 40);
+
+    // Verdict
+    document.getElementById("risk-verdict").textContent = result.riskLevel || "Analysis Complete";
+    document.getElementById("risk-verdict").style.color = color;
+    document.getElementById("risk-desc").textContent = result.message;
+
+    // Level pill
+    const pillClass = score >= 70 ? "pill-critical" : score >= 45 ? "pill-high" : score >= 20 ? "pill-moderate" : "pill-safe";
+    const pillIcon  = score >= 70 ? "fa-skull-crossbones" : score >= 45 ? "fa-triangle-exclamation" : score >= 20 ? "fa-circle-exclamation" : "fa-circle-check";
+    document.getElementById("risk-level-pill").innerHTML = `
+    <span class="risk-level-pill ${pillClass}">
+      <i class="fa-solid ${pillIcon}"></i> ${result.riskLevel}
+      ${result._offline ? ' &nbsp;·&nbsp; Offline Mode' : ''}
+    </span>`;
+
+    // Category bars — support both catScores (Claude) and categories array
+    const catData = result.catScores || result.categories || [];
+    const catEl = document.getElementById("cat-bars");
+    catEl.innerHTML = catData.filter(c => c.score > 0).map(c => {
+      const bc = c.score >= 60 ? "#dc2626" : c.score >= 30 ? "#d97706" : "#059669";
+      return `<div class="cat-row">
+      <div class="cat-head">
+        <span class="cat-name">${c.name}</span>
+        <span class="cat-pct" style="color:${bc};">${c.score}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="background:${bc};" data-w="${c.score}"></div></div>
+    </div>`;
+    }).join("") || `<div style="font-size:0.85rem;color:var(--muted);">No category breakdown available.</div>`;
+    setTimeout(() => document.querySelectorAll(".bar-fill").forEach(el => { el.style.width = el.dataset.w + "%"; }), 150);
+
+    // Red flags
+    const flagsEl = document.getElementById("flags-list");
+    const flagsCopy = [...(result.flags || [])].sort((a, b) => (b.weight||0) - (a.weight||0));
+    if (flagsCopy.length === 0) {
+      flagsEl.innerHTML = `<div style="padding:14px;background:#f0fdf4;border-radius:10px;color:var(--green);font-size:0.875rem;font-weight:600;"><i class="fa-solid fa-shield-check" style="margin-right:8px;"></i>No red flags detected. This appears to be safe.</div>`;
+    } else {
+      flagsEl.innerHTML = flagsCopy.map(f => `
+      <div class="flag-card">
+        <div class="flag-icon flag-${f.severity === "info" ? "low" : f.severity}">
+          <i class="fa-solid ${f.severity === "high" ? "fa-triangle-exclamation" : f.severity === "moderate" ? "fa-circle-exclamation" : "fa-circle-info"}"></i>
+        </div>
+        <div class="flag-text" style="flex:1;">
+          <strong>${f.label}</strong>
+          ${f.detail ? `<span>${f.detail}</span>` : ""}
+        </div>
+        <span class="flag-severity sev-${f.severity === "info" ? "low" : f.severity}">${cap(f.severity)}</span>
+      </div>`).join("");
+    }
+
+    // Verdict grid — support both verdict array formats (Claude uses {type, icon, text})
+    const verdictEl = document.getElementById("verdict-grid");
+    verdictEl.innerHTML = (result.verdict || []).map(v => `
+    <div class="verdict-card ${v.type}">
+      <div class="vc-icon"><i class="fa-solid fa-${v.icon}"></i></div>
+      <div class="vc-text">${v.text}</div>
+    </div>`).join("");
+
+    // Show/hide report button
+    document.getElementById("btn-report").style.display = score >= 45 ? "flex" : "none";
+
+    // Show results
+    document.getElementById("scan-progress").classList.remove("show");
+    document.getElementById("results-section").classList.add("show");
+    setTimeout(() => document.getElementById("risk-hero").scrollIntoView({ behavior:"smooth", block:"nearest" }), 100);
+  }
+
+  // ══════════════════════════════════════
+  //  RECENT SCANS (localStorage)
+  // ══════════════════════════════════════
+  function saveRecentScan(result, input, url) {
+    const scans = JSON.parse(localStorage.getItem("jobguard_scam_scan_history") || "[]");
+    const name = url
+            ? (url.length > 35 ? url.substring(0, 35) + "…" : url)
+            : input.substring(0, 40) + (input.length > 40 ? "…" : "");
+    const entry = { company: name, score: result.score, riskLevel: result.riskLevel, date: new Date().toISOString() };
+    scans.unshift(entry);
+    localStorage.setItem("jobguard_scam_scan_history", JSON.stringify(scans.slice(0, 10)));
+    const count = parseInt(localStorage.getItem("jobguard_scam_checks") || "0") + 1;
+    localStorage.setItem("jobguard_scam_checks", String(count));
+
+    const dashboardHistory = JSON.parse(localStorage.getItem('jg_scam_history') || '[]');
+    dashboardHistory.unshift({
+      id: `scam-${Date.now()}`,
+      jobTitle: entry.company,
+      company: entry.company,
+      status: result.score >= 70 ? 'dangerous' : result.score >= 35 ? 'suspicious' : 'safe',
+      riskScore: result.score,
+      redFlags: entry.riskLevel ? [entry.riskLevel] : [],
+      date: entry.date,
+      url: url || '',
+    });
+    localStorage.setItem('jg_scam_history', JSON.stringify(dashboardHistory.slice(0, 20)));
+    loadRecentScans();
+  }
+
+  function loadRecentScans() {
+    const scans = JSON.parse(localStorage.getItem("jobguard_scam_scan_history") || "[]");
+    const el = document.getElementById("recent-scans-list");
+    if (scans.length === 0) {
+      el.innerHTML = `<div style="padding:20px 22px;font-size:0.82rem;color:var(--muted);">No scans yet. Run your first check above.</div>`;
+      return;
+    }
+    el.innerHTML = scans.slice(0, 5).map(s => {
+      const dotCls = s.score >= 45 ? "rs-high" : s.score >= 20 ? "rs-mod" : "rs-safe";
+      const badgeBg = s.score >= 45 ? "#fef2f2" : s.score >= 20 ? "#fffbeb" : "#f0fdf4";
+      const badgeColor = s.score >= 45 ? "var(--danger)" : s.score >= 20 ? "var(--warning)" : "var(--green)";
+      return `<div class="recent-scan">
+      <div class="rs-dot ${dotCls}"></div>
+      <div class="rs-text">
+        <div class="rs-name">${s.company || "Unknown"}</div>
+        <div class="rs-score">Score: ${s.score}/100 · ${new Date(s.date).toLocaleDateString("en-IN")}</div>
+      </div>
+      <span class="rs-badge" style="background:${badgeBg};color:${badgeColor};">${s.score >= 45 ? "Risk" : s.score >= 20 ? "Warn" : "Safe"}</span>
+    </div>`;
+    }).join("");
+  }
+
+  // ══════════════════════════════════════
+  //  SAVE TO PROFILE
+  // ══════════════════════════════════════
+  async function saveToProfile() {
+    if (!lastResult) return;
+    const email = localStorage.getItem("jobguard_session");
+    if (!email) { showToast("Log in to save results to your profile", "ℹ"); return; }
+
+    const company = activeTab === "url"
+            ? document.getElementById("url-input").value.substring(0, 60)
+            : document.getElementById("text-input").value.substring(0, 60) + "…";
+
+    try {
+      const res = await fetch(`${API}/profile/increment-scan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          scanType: "scam",
+          data: { company, score: lastResult.score, riskLevel: lastResult.riskLevel }
+        })
+      });
+      if (res.ok) { showToast("Saved to your profile!", "✓"); }
+      else { showToast("Saved locally (server offline)", "⚠"); }
+    } catch {
+      showToast("Saved locally (server offline)", "⚠");
+    }
+  }
+
+  // ══════════════════════════════════════
+  //  REPORT MODAL
+  // ══════════════════════════════════════
+  function openReportModal() {
+    if (activeTab === "url") document.getElementById("report-url").value = document.getElementById("url-input").value;
+    document.getElementById("report-modal").classList.add("open");
+  }
+  function closeReportModal() { document.getElementById("report-modal").classList.remove("open"); }
+  document.getElementById("report-modal").addEventListener("click", function(e) { if(e.target === this) closeReportModal(); });
+
+  async function submitReport() {
+    const email   = localStorage.getItem("jobguard_session") || "anonymous@jobguard.com";
+    const company = document.getElementById("report-company").value.trim();
+    const jobUrl  = document.getElementById("report-url").value.trim();
+    const reason  = document.getElementById("report-reason").value.trim();
+    if (!company || !reason) { showToast("Please fill company name and reason", "✗"); return; }
+    try {
+      const res = await fetch(`${API}/report-scam`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reporterEmail: email, companyName: company, jobUrl, reason })
+      });
+      if (res.ok || res.status === 201) {
+        closeReportModal();
+        showToast("Report submitted — thank you for protecting the community!", "✓", 4000);
+        document.getElementById("report-company").value = "";
+        document.getElementById("report-url").value = "";
+        document.getElementById("report-reason").value = "";
+      } else { showToast("Report failed — try again", "✗"); }
+    } catch { showToast("Server offline — report not submitted", "✗"); }
+  }
+
+  // ══════════════════════════════════════
+  //  RESET
+  // ══════════════════════════════════════
+  function resetScan() {
+    document.getElementById("text-input").value = "";
+    document.getElementById("url-input").value = "";
+    document.getElementById("char-count").textContent = "0 characters";
+    clearFile();
+    lastResult = null;
+    document.getElementById("results-section").classList.remove("show");
+    document.getElementById("scan-progress").classList.remove("show");
+    const btn = document.getElementById("btn-scan");
+    btn.disabled = false; btn.classList.remove("scanning");
+    btn.innerHTML = '<i class="fa-solid fa-shield-virus"></i> Analyze for Scams';
+    switchTab("text");
+    document.getElementById("scan-card").scrollIntoView({ behavior:"smooth" });
+  }
+
+  // ══════════════════════════════════════
+  //  HELPERS
+  // ══════════════════════════════════════
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+  function formatBytes(b) { return b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(1) + " KB" : (b/1048576).toFixed(1) + " MB"; }
+  function showToast(msg, icon="✓", dur=3200) {
+    const t = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent  = msg;
+    document.getElementById("toast-icon").textContent = icon;
+    t.classList.add("show");
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove("show"), dur);
+  }
+</script>
+</body>
+</html>

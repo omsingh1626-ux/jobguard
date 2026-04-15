@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – Admin Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #09090f;
+      --sidebar-border: rgba(255,255,255,0.06);
+      --surface: #f5f4f0;
+      --surface-2: #eceae3;
+      --white: #ffffff;
+      --ink: #0a0a0f;
+      --muted: #6b6b78;
+      --border: rgba(0,0,0,0.08);
+      --accent: #e8500a;
+      --blue: #2563eb;
+      --green: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; display:flex; height:100vh; background:var(--surface); color:var(--ink); overflow:hidden; }
+    a { text-decoration:none; color:inherit; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width:260px; background:var(--sidebar-bg); color:white;
+      display:flex; flex-direction:column; flex-shrink:0;
+      border-right:1px solid var(--sidebar-border);
+      position:relative; z-index:10;
+    }
+    .sidebar-logo {
+      padding:28px 24px 22px;
+      font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800;
+      display:flex; align-items:center; gap:10px; letter-spacing:-0.02em;
+      border-bottom:1px solid var(--sidebar-border);
+    }
+    .logo-pill { background:var(--accent); width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; }
+    .sidebar-badge { margin-left:auto; background:var(--accent); color:white; font-size:0.6rem; font-weight:700; padding:2px 7px; border-radius:100px; letter-spacing:0.04em; }
+
+    .sidebar-nav { padding:20px 14px; flex:1; overflow-y:auto; }
+    .nav-section-label { font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.25); margin:18px 10px 8px; }
+    .nav-item {
+      display:flex; align-items:center; gap:12px; padding:10px 12px;
+      color:rgba(255,255,255,0.5); border-radius:9px; margin-bottom:2px;
+      transition:all 0.18s; font-size:0.875rem; font-weight:500; cursor:pointer;
+      border:none; background:none; width:100%; text-align:left; font-family:'DM Sans',sans-serif;
+    }
+    .nav-item i { width:16px; text-align:center; font-size:0.82rem; flex-shrink:0; }
+    .nav-item:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.85); }
+    .nav-item.active { background:rgba(232,80,10,0.15); color:white; }
+    .nav-item.active i { color:var(--accent); }
+    .nav-item .item-count { margin-left:auto; background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.5); font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:100px; }
+    .nav-item.active .item-count { background:rgba(232,80,10,0.25); color:var(--accent); }
+
+    .sidebar-footer {
+      padding:16px 20px; border-top:1px solid var(--sidebar-border);
+      display:flex; align-items:center; gap:12px;
+    }
+    .admin-av { width:34px; height:34px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:0.9rem; flex-shrink:0; }
+    .admin-text { flex:1; overflow:hidden; }
+    .admin-text .name { font-size:0.82rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .admin-text .role { font-size:0.7rem; color:rgba(255,255,255,0.35); }
+    .logout-btn { width:30px; height:30px; border-radius:7px; border:1px solid rgba(255,255,255,0.08); background:none; color:rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.18s; font-size:0.8rem; }
+    .logout-btn:hover { background:rgba(220,38,38,0.15); color:#ef4444; border-color:rgba(220,38,38,0.3); }
+
+    /* ── MAIN ── */
+    .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+    /* TOP BAR */
+    .topbar {
+      background:white; height:64px; padding:0 32px;
+      border-bottom:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+      flex-shrink:0;
+    }
+    .topbar-left { display:flex; align-items:center; gap:16px; }
+    .topbar-breadcrumb { font-size:0.75rem; color:var(--muted); }
+    .topbar-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:800; letter-spacing:-0.02em; }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .topbar-btn { width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; transition:all 0.18s; font-size:0.85rem; position:relative; }
+    .topbar-btn:hover { background:var(--surface); color:var(--ink); }
+    .topbar-dot { position:absolute; top:-2px; right:-2px; width:8px; height:8px; border-radius:50%; background:var(--accent); border:2px solid white; }
+    .server-pill { display:flex; align-items:center; gap:7px; padding:6px 14px; border-radius:100px; border:1px solid var(--border); font-size:0.78rem; font-weight:600; background:white; }
+    .server-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); }
+    .server-dot.online  { background:var(--green); box-shadow:0 0 0 3px rgba(5,150,105,0.15); animation:pulse-dot 2s infinite; }
+    .server-dot.offline { background:var(--danger); }
+    @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 3px rgba(5,150,105,0.15);} 50%{box-shadow:0 0 0 6px rgba(5,150,105,0.05);} }
+    .refresh-btn { display:flex; align-items:center; gap:7px; padding:8px 16px; border-radius:9px; border:1px solid var(--border); background:white; color:var(--muted); font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.18s; font-family:'DM Sans',sans-serif; }
+    .refresh-btn:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .refresh-btn.spinning i { animation:spin 0.7s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+
+    /* CONTENT */
+    .content { flex:1; padding:28px 32px; overflow-y:auto; }
+    .view-section { display:none; animation:fadeUp 0.22s ease; }
+    .view-section.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+    /* ── STAT CARDS ── */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .stat-card { background:white; border:1px solid var(--border); border-radius:14px; padding:20px 22px; position:relative; overflow:hidden; transition:all 0.2s; cursor:default; }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.07); }
+    .stat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; border-radius:0 0 14px 14px; }
+    .s-blue::after  { background:var(--blue); }
+    .s-orange::after{ background:var(--accent); }
+    .s-green::after { background:var(--green); }
+    .s-purple::after{ background:var(--purple); }
+    .stat-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+    .si-blue  { background:#eff6ff; color:var(--blue); }
+    .si-orange{ background:#fff7ed; color:var(--accent); }
+    .si-green { background:#f0fdf4; color:var(--green); }
+    .si-purple{ background:#f5f3ff; color:var(--purple); }
+    .stat-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin-bottom:6px; }
+    .stat-value { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; letter-spacing:-0.03em; line-height:1; }
+    .stat-trend { font-size:0.75rem; color:var(--muted); margin-top:4px; }
+
+    /* ── TABLE CARDS ── */
+    .table-card { background:white; border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:24px; }
+    .table-hdr { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    .table-hdr-left { display:flex; flex-direction:column; gap:2px; }
+    .table-hdr-title { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; }
+    .table-hdr-sub { font-size:0.78rem; color:var(--muted); }
+    .search-wrap { position:relative; }
+    .search-wrap i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.8rem; }
+    .search-input { padding:8px 12px 8px 34px; border:1.5px solid var(--border); border-radius:9px; font-family:'DM Sans',sans-serif; font-size:0.85rem; outline:none; transition:all 0.18s; background:var(--surface); width:240px; }
+    .search-input:focus { border-color:var(--accent); background:white; box-shadow:0 0 0 3px rgba(232,80,10,0.08); }
+
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead th { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); padding:11px 18px; border-bottom:1px solid var(--border); text-align:left; background:var(--surface); white-space:nowrap; }
+    tbody td { padding:14px 18px; font-size:0.875rem; border-bottom:1px solid #f5f4f0; vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover td { background:#fafaf8; }
+    .empty-row td { text-align:center; padding:40px; color:var(--muted); font-size:0.875rem; }
+
+    /* BADGES */
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:100px; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+    .badge-green  { background:#f0fdf4; color:#065f46; }
+    .badge-orange { background:#fff7ed; color:#9a3412; }
+    .badge-red    { background:#fef2f2; color:#991b1b; }
+    .badge-blue   { background:#eff6ff; color:#1e40af; }
+    .badge-gray   { background:var(--surface-2); color:var(--muted); }
+
+    /* ACTION BUTTONS */
+    .act-row { display:flex; gap:6px; }
+    .act-btn { width:30px; height:30px; border-radius:7px; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.18s; font-size:0.78rem; }
+    .act-confirm { background:#f0fdf4; color:var(--green); }
+    .act-confirm:hover { background:var(--green); color:white; }
+    .act-dismiss { background:#fff7ed; color:var(--warning); }
+    .act-dismiss:hover { background:var(--warning); color:white; }
+    .act-delete  { background:#fef2f2; color:var(--danger); }
+    .act-delete:hover  { background:var(--danger); color:white; }
+    .act-view    { background:#eff6ff; color:var(--blue); }
+    .act-view:hover    { background:var(--blue); color:white; }
+
+    /* OVERVIEW GRID */
+    .overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+    /* ACTIVITY FEED */
+    .feed-list { padding:6px 0; }
+    .feed-item { display:flex; align-items:flex-start; gap:14px; padding:14px 22px; border-bottom:1px solid #f5f4f0; }
+    .feed-item:last-child { border-bottom:none; }
+    .feed-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:6px; }
+    .feed-dot.orange { background:var(--accent); }
+    .feed-dot.green  { background:var(--green); }
+    .feed-dot.blue   { background:var(--blue); }
+    .feed-dot.red    { background:var(--danger); }
+    .feed-text { font-size:0.875rem; line-height:1.5; }
+    .feed-time { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+
+    /* JOB MANAGEMENT */
+    .job-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:22px; border-top:1px solid var(--border); }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .form-control { padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-family:'DM Sans',sans-serif; font-size:0.875rem; color:var(--ink); background:var(--surface); outline:none; transition:all 0.18s; }
+    .form-control:focus { border-color:var(--accent); background:white; box-shadow:0 0 0 3px rgba(232,80,10,0.08); }
+    .form-full { grid-column:1/-1; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+    .modal-overlay.open { display:flex; }
+    .modal { background:white; border-radius:16px; padding:32px; max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:modalIn 0.2s ease; }
+    @keyframes modalIn { from{transform:scale(0.92);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:10px; }
+    .modal p  { font-size:0.9rem; color:var(--muted); margin-bottom:24px; line-height:1.6; }
+    .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:9px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; border:none; transition:all 0.18s; }
+    .btn-ghost   { background:white; color:var(--ink); border:1.5px solid var(--border); }
+    .btn-ghost:hover { background:var(--surface); }
+    .btn-danger  { background:var(--danger); color:white; }
+    .btn-danger:hover { background:#b91c1c; }
+    .btn-primary { background:var(--ink); color:white; }
+    .btn-primary:hover { background:#222; }
+    .btn-success { background:var(--green); color:white; }
+    .btn-success:hover { background:#047857; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; max-width:340px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.15); border-radius:3px; }
+
+    @media(max-width:1200px) { .stats-row { grid-template-columns:1fr 1fr; } }
+    @media(max-width:900px)  { .overview-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Confirm Action</h3>
+    <p id="modal-body">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="modal-confirm-btn" onclick="">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-icon">✓</span> <span id="toast-msg">Done!</span></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-pill"><i class="fa-solid fa-shield-halved"></i></div>
+    JobGuard
+    <span class="sidebar-badge">ADMIN</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" onclick="switchView('overview', this, 'Command Center')">
+      <i class="fa-solid fa-chart-pie"></i> Dashboard
+    </button>
+
+    <div class="nav-section-label">Data Management</div>
+    <button class="nav-item" onclick="switchView('users', this, 'User Management')">
+      <i class="fa-solid fa-users"></i> Users
+      <span class="item-count" id="nav-count-users">0</span>
+    </button>
+    <button class="nav-item" onclick="switchView('scams', this, 'Scam Reports')">
+      <i class="fa-solid fa-triangle-exclamation"></i> Scam Reports
+      <span class="item-count" id="nav-count-scams">0</span>
+    </button>
+    <button class="nav-item" onclick="switchView('messages', this, 'Support Inbox')">
+      <i class="fa-solid fa-envelope"></i> Messages
+      <span class="item-count" id="nav-count-msgs">0</span>
+    </button>
+    <button class="nav-item" onclick="switchView('jobs', this, 'Job Management')">
+      <i class="fa-solid fa-briefcase"></i> Jobs
+      <span class="item-count" id="nav-count-jobs">0</span>
+    </button>
+
+    <div class="nav-section-label">Navigate</div>
+    <a href="/" class="nav-item"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-av">A</div>
+    <div class="admin-text">
+      <div class="name">System Admin</div>
+      <div class="role">Full Access</div>
+    </div>
+    <button class="logout-btn" onclick="openConfirm('Sign out?', 'You will be logged out of the admin panel.', confirmLogout)" title="Logout">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-breadcrumb">JobGuard Admin</div>
+        <div class="topbar-title" id="topbar-title">Command Center</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="server-pill">
+        <div class="server-dot" id="server-dot"></div>
+        <span id="server-status-text">Checking…</span>
+      </div>
+      <button class="refresh-btn" id="refresh-btn" onclick="refreshData()">
+        <i class="fa-solid fa-rotate-right"></i> Refresh
+      </button>
+      <div class="topbar-btn" onclick="openConfirm('Sign out?', 'You will be logged out of the admin panel.', confirmLogout)" title="Sign Out">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── OVERVIEW ── -->
+    <div id="view-overview" class="view-section active">
+      <div class="stats-row">
+        <div class="stat-card s-blue" onclick="switchView('users', document.querySelectorAll('.nav-item')[1], 'User Management')" style="cursor:pointer;">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-label">Total Users</div>
+              <div class="stat-value" id="metric-users">—</div>
+              <div class="stat-trend">registered accounts</div>
+            </div>
+            <div class="stat-icon si-blue"><i class="fa-solid fa-users"></i></div>
+          </div>
+        </div>
+        <div class="stat-card s-orange" onclick="switchView('scams', document.querySelectorAll('.nav-item')[2], 'Scam Reports')" style="cursor:pointer;">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-label">Scam Reports</div>
+              <div class="stat-value" id="metric-scams">—</div>
+              <div class="stat-trend">community reports</div>
+            </div>
+            <div class="stat-icon si-orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+        </div>
+        <div class="stat-card s-green" onclick="switchView('messages', document.querySelectorAll('.nav-item')[3], 'Support Inbox')" style="cursor:pointer;">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-label">Messages</div>
+              <div class="stat-value" id="metric-messages">—</div>
+              <div class="stat-trend">support inbox</div>
+            </div>
+            <div class="stat-icon si-green"><i class="fa-solid fa-envelope"></i></div>
+          </div>
+        </div>
+        <div class="stat-card s-purple" onclick="switchView('jobs', document.querySelectorAll('.nav-item')[4], 'Job Management')" style="cursor:pointer;">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-label">Job Listings</div>
+              <div class="stat-value" id="metric-jobs">—</div>
+              <div class="stat-trend">active postings</div>
+            </div>
+            <div class="stat-icon si-purple"><i class="fa-solid fa-briefcase"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <!-- Recent Scam Reports -->
+        <div class="table-card">
+          <div class="table-hdr">
+            <div class="table-hdr-left">
+              <div class="table-hdr-title">Recent Scam Reports</div>
+              <div class="table-hdr-sub">Latest community submissions</div>
+            </div>
+            <button class="btn btn-ghost" style="font-size:0.78rem;padding:7px 14px;" onclick="switchView('scams', document.querySelectorAll('.nav-item')[2], 'Scam Reports')">
+              View All <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+          <table>
+            <thead><tr><th>Company</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="overview-scam-table"></tbody>
+          </table>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="table-card">
+          <div class="table-hdr">
+            <div class="table-hdr-left">
+              <div class="table-hdr-title">Activity Feed</div>
+              <div class="table-hdr-sub">Live system events</div>
+            </div>
+          </div>
+          <div class="feed-list" id="activity-feed"></div>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-hdr-left">
+            <div class="table-hdr-title">Recent Registrations</div>
+            <div class="table-hdr-sub">Newest accounts</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:0.78rem;padding:7px 14px;" onclick="switchView('users', document.querySelectorAll('.nav-item')[1], 'User Management')">
+            Manage Users <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th></tr></thead>
+          <tbody id="overview-users-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div id="view-users" class="view-section">
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-hdr-left">
+            <div class="table-hdr-title">User Database</div>
+            <div class="table-hdr-sub" id="users-count-label">Loading…</div>
+          </div>
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" id="search-users" placeholder="Search name or email…" oninput="filterTable('search-users','users-tbody')">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Location</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCAM REPORTS ── -->
+    <div id="view-scams" class="view-section">
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-hdr-left">
+            <div class="table-hdr-title">Community Scam Reports</div>
+            <div class="table-hdr-sub" id="scams-count-label">Loading…</div>
+          </div>
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" id="search-scams" placeholder="Search company or email…" oninput="filterTable('search-scams','scams-tbody')">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Reporter</th><th>Company</th><th>Reason</th><th>URL</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="scams-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MESSAGES ── -->
+    <div id="view-messages" class="view-section">
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-hdr-left">
+            <div class="table-hdr-title">Support Inbox</div>
+            <div class="table-hdr-sub" id="msgs-count-label">Loading…</div>
+          </div>
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" id="search-msgs" placeholder="Search sender or subject…" oninput="filterTable('search-msgs','msgs-tbody')">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Sender</th><th>Subject</th><th>Message</th><th>Actions</th></tr></thead>
+            <tbody id="msgs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── JOBS ── -->
+    <div id="view-jobs" class="view-section">
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-hdr-left">
+            <div class="table-hdr-title">Job Listings</div>
+            <div class="table-hdr-sub" id="jobs-count-label">Loading…</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="search-input" id="search-jobs" placeholder="Search jobs…" oninput="filterTable('search-jobs','jobs-tbody')">
+            </div>
+            <button class="btn btn-primary" style="font-size:0.8rem;padding:9px 16px;white-space:nowrap;" onclick="toggleJobForm()">
+              <i class="fa-solid fa-plus"></i> Add Job
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Job Form (hidden by default) -->
+        <div id="add-job-form" style="display:none;border-top:1px solid var(--border);">
+          <div style="padding:18px 22px 0;"><span style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;">Post New Job Listing</span></div>
+          <div class="job-form-grid">
+            <div class="form-group">
+              <label>Job Title <span style="color:var(--accent);">*</span></label>
+              <input type="text" id="job-title" class="form-control" placeholder="e.g. Frontend Developer">
+            </div>
+            <div class="form-group">
+              <label>Company <span style="color:var(--accent);">*</span></label>
+              <input type="text" id="job-company" class="form-control" placeholder="e.g. TechCorp India">
+            </div>
+            <div class="form-group">
+              <label>Location <span style="color:var(--accent);">*</span></label>
+              <input type="text" id="job-location" class="form-control" placeholder="e.g. Bengaluru, Remote">
+            </div>
+            <div class="form-group">
+              <label>Type <span style="color:var(--accent);">*</span></label>
+              <select id="job-type" class="form-control">
+                <option value="">Select type</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Internship</option>
+                <option>Freelance</option>
+                <option>Contract</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Salary / Stipend</label>
+              <input type="text" id="job-salary" class="form-control" placeholder="e.g. ₹8–12 LPA or ₹15,000/mo">
+            </div>
+            <div class="form-group">
+              <label>Required Skills</label>
+              <input type="text" id="job-skills" class="form-control" placeholder="e.g. React, Node.js, MongoDB">
+            </div>
+            <div class="form-group form-full" style="flex-direction:row;justify-content:flex-end;gap:10px;padding-bottom:4px;">
+              <button class="btn btn-ghost" onclick="toggleJobForm()">Cancel</button>
+              <button class="btn btn-success" onclick="postNewJob()"><i class="fa-solid fa-paper-plane"></i> Post Job</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Salary</th><th>Posted</th><th>Actions</th></tr></thead>
+            <tbody id="jobs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  const API = "http://localhost:5000";
+  let allData = { users:[], scams:[], messages:[], jobs:[] };
+
+  // ══════════════════════════════════════
+  //  BOOT
+  // ══════════════════════════════════════
+  window.addEventListener("load", () => {
+    const session = localStorage.getItem("jobguard_session");
+    if (session !== "admin" && session !== "admin@jobguard.com") {
+      alert("⛔ Access Denied. Admin privileges required.");
+      window.location.href = "Home.html";
+      return;
+    }
+    fetchDashboardData();
+  });
+
+  // ══════════════════════════════════════
+  //  NAVIGATION
+  // ══════════════════════════════════════
+  function switchView(viewId, el, title) {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    if (el) el.classList.add("active");
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.getElementById(`view-${viewId}`).classList.add("active");
+    document.getElementById("topbar-title").textContent = title;
+  }
+
+  // ══════════════════════════════════════
+  //  DATA FETCH & RENDER
+  // ══════════════════════════════════════
+  async function fetchDashboardData() {
+    const refreshBtn = document.getElementById("refresh-btn");
+    refreshBtn.classList.add("spinning");
+
+    // Get the JWT token stored at login
+    const token = localStorage.getItem("jobguard_token");
+    const headers = {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    };
+
+    try {
+      // Server health (no auth needed)
+      try {
+        const h = await fetch(`${API}/admin/health`);
+        const online = h.ok;
+        document.getElementById("server-dot").className = "server-dot " + (online ? "online" : "offline");
+        document.getElementById("server-status-text").textContent = online ? "Server Online" : "Server Offline";
+      } catch(_) {
+        document.getElementById("server-dot").className = "server-dot offline";
+        document.getElementById("server-status-text").textContent = "Server Offline";
+      }
+
+      const [statsRes, usersRes, scamsRes, msgsRes, jobsRes] = await Promise.all([
+        fetch(`${API}/admin/stats`,        { headers }),
+        fetch(`${API}/admin/users`,        { headers }),
+        fetch(`${API}/admin/scam-reports`, { headers }),
+        fetch(`${API}/admin/messages`,     { headers }),
+        fetch(`${API}/jobs`)  // public route, no auth needed
+      ]);
+
+      // Check for auth errors
+      if (statsRes.status === 401 || statsRes.status === 403) {
+        showToast("Session expired — please log in again", "✗", 5000);
+        setTimeout(() => { localStorage.clear(); window.location.href = "Home.html"; }, 2000);
+        return;
+      }
+
+      const stats          = await statsRes.json();
+      allData.users        = await usersRes.json();
+      allData.scams        = await scamsRes.json();
+      allData.messages     = await msgsRes.json();
+      allData.jobs         = await jobsRes.json();
+
+      // ... rest of your existing code unchanged
+      document.getElementById("metric-users").textContent    = stats.users    ?? allData.users.length;
+      document.getElementById("metric-scams").textContent    = stats.scams    ?? allData.scams.length;
+      document.getElementById("metric-messages").textContent = stats.messages ?? allData.messages.length;
+      document.getElementById("metric-jobs").textContent     = stats.jobs     ?? allData.jobs.length;
+
+      document.getElementById("nav-count-users").textContent = allData.users.length;
+      document.getElementById("nav-count-scams").textContent = allData.scams.length;
+      document.getElementById("nav-count-msgs").textContent  = allData.messages.length;
+      document.getElementById("nav-count-jobs").textContent  = allData.jobs.length;
+
+      renderOverview();
+      renderUsers();
+      renderScams();
+      renderMessages();
+      renderJobs();
+
+      showToast("Dashboard refreshed", "✓");
+
+    } catch(err) {
+      showToast("Failed to load data — is server running?", "✗", 5000);
+      console.error("Dashboard error:", err);
+    } finally {
+      refreshBtn.classList.remove("spinning");
+    }
+  }
+
+  function refreshData() { fetchDashboardData(); }
+
+  // ── OVERVIEW ──
+  function renderOverview() {
+    // Recent scam table (top 5)
+    const scamTbody = document.getElementById("overview-scam-table");
+    if (allData.scams.length === 0) {
+      scamTbody.innerHTML = `<tr><td colspan="3" class="empty-row" style="padding:20px;text-align:center;color:var(--muted);">No reports yet</td></tr>`;
+    } else {
+      scamTbody.innerHTML = allData.scams.slice(0,5).map(r => `
+      <tr>
+        <td style="font-size:0.82rem;color:var(--muted);">${fmtDate(r.dateReported)}</td>
+        <td><strong>${r.companyName}</strong></td>
+        <td>${statusBadge(r.status)}</td>
+      </tr>`).join("");
+    }
+
+    // Activity feed
+    const feed = document.getElementById("activity-feed");
+    const feedItems = [
+      ...allData.users.slice(0,3).map(u => ({
+        dot:"green", text:`<strong>${u.name}</strong> registered`, time: fmtDate(u.createdAt)
+      })),
+      ...allData.scams.slice(0,3).map(s => ({
+        dot:"orange", text:`Scam reported: <strong>${s.companyName}</strong>`, time: fmtDate(s.dateReported)
+      })),
+      ...allData.messages.slice(0,2).map(m => ({
+        dot:"blue", text:`Message from <strong>${m.name}</strong>: ${m.subject||"No subject"}`, time: fmtDate(m.date)
+      }))
+    ].sort((a,b) => 0); // preserve chronological order from MongoDB (already sorted by API)
+
+    if (feedItems.length === 0) {
+      feed.innerHTML = `<div class="feed-item"><span style="color:var(--muted);font-size:0.875rem;">No recent activity</span></div>`;
+    } else {
+      feed.innerHTML = feedItems.slice(0,8).map(f => `
+      <div class="feed-item">
+        <div class="feed-dot ${f.dot}"></div>
+        <div>
+          <div class="feed-text">${f.text}</div>
+          <div class="feed-time">${f.time}</div>
+        </div>
+      </div>`).join("");
+    }
+
+    // Recent users table (top 5)
+    const userOvTbody = document.getElementById("overview-users-table");
+    if (allData.users.length === 0) {
+      userOvTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">No users yet</td></tr>`;
+    } else {
+      userOvTbody.innerHTML = allData.users.slice(0,5).map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td style="color:var(--muted);">${u.email}</td>
+        <td style="color:var(--muted);font-size:0.82rem;">${fmtDate(u.createdAt)}</td>
+        <td><span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Active</span></td>
+      </tr>`).join("");
+    }
+  }
+
+  // ── USERS ──
+  function renderUsers() {
+    const tbody = document.getElementById("users-tbody");
+    const label = document.getElementById("users-count-label");
+    label.textContent = `${allData.users.length} registered account${allData.users.length !== 1 ? "s" : ""}`;
+
+    if (allData.users.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-row">No users found</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = allData.users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="color:var(--muted);">${u.email}</td>
+      <td style="color:var(--muted);">${u.phone || "—"}</td>
+      <td style="color:var(--muted);">${u.location || "—"}</td>
+      <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">${fmtDate(u.createdAt)}</td>
+      <td><span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Active</span></td>
+      <td>
+        <div class="act-row">
+          <button class="act-btn act-delete" title="Remove user"
+            onclick="openConfirm('Remove user?','This will permanently delete <strong>${escHtml(u.name)}</strong> and all their data from MongoDB.',()=>deleteRecord('users','${u._id}'))">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join("");
+  }
+
+  // ── SCAM REPORTS ──
+  function renderScams() {
+    const tbody = document.getElementById("scams-tbody");
+    const label = document.getElementById("scams-count-label");
+    label.textContent = `${allData.scams.length} report${allData.scams.length !== 1 ? "s" : ""} submitted`;
+
+    if (allData.scams.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-row">No scam reports yet</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = allData.scams.map(r => `
+    <tr>
+      <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">${fmtDate(r.dateReported)}</td>
+      <td style="color:var(--muted);font-size:0.82rem;">${r.reporterEmail}</td>
+      <td><strong>${r.companyName}</strong></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(r.reason)}">${r.reason}</td>
+      <td>${r.jobUrl ? `<a href="${escHtml(r.jobUrl)}" target="_blank" style="color:var(--blue);font-size:0.8rem;" title="${escHtml(r.jobUrl)}"><i class="fa-solid fa-link"></i> Link</a>` : "—"}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td>
+        <div class="act-row">
+          <button class="act-btn act-confirm" title="Mark as Verified Scam"
+            onclick="updateScamStatus('${r._id}','Verified Scam')">
+            <i class="fa-solid fa-check"></i>
+          </button>
+          <button class="act-btn act-dismiss" title="Mark as Resolved"
+            onclick="updateScamStatus('${r._id}','Resolved')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button class="act-btn act-delete" title="Delete report"
+            onclick="openConfirm('Delete this report?','The scam report from <strong>${escHtml(r.reporterEmail)}</strong> will be permanently removed.',()=>deleteRecord('scam-reports','${r._id}'))">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join("");
+  }
+
+  // ── MESSAGES ──
+  function renderMessages() {
+    const tbody = document.getElementById("msgs-tbody");
+    const label = document.getElementById("msgs-count-label");
+    label.textContent = `${allData.messages.length} message${allData.messages.length !== 1 ? "s" : ""} received`;
+
+    if (allData.messages.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-row">Inbox is empty</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = allData.messages.map(m => `
+    <tr>
+      <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">${fmtDate(m.date)}</td>
+      <td>
+        <strong>${m.name}</strong><br>
+        <span style="font-size:0.78rem;color:var(--muted);">${m.email}</span>
+      </td>
+      <td><strong>${m.subject || "No Subject"}</strong></td>
+      <td style="max-width:260px;">
+        <span style="font-size:0.82rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="${escHtml(m.message)}">
+          ${m.message}
+        </span>
+      </td>
+      <td>
+        <div class="act-row">
+          <button class="act-btn act-view" title="Reply via email"
+            onclick="window.location.href='mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject||'Your message')}'" >
+            <i class="fa-solid fa-reply"></i>
+          </button>
+          <button class="act-btn act-delete" title="Delete message"
+            onclick="openConfirm('Delete this message?','Message from <strong>${escHtml(m.name)}</strong> will be permanently removed.',()=>deleteRecord('messages','${m._id}'))">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join("");
+  }
+
+  // ── JOBS ──
+  function renderJobs() {
+    const tbody = document.getElementById("jobs-tbody");
+    const label = document.getElementById("jobs-count-label");
+    label.textContent = `${allData.jobs.length} active listing${allData.jobs.length !== 1 ? "s" : ""}`;
+
+    if (allData.jobs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-row">No jobs posted yet — use the Add Job button above</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = allData.jobs.map(j => `
+    <tr>
+      <td><strong>${j.title}</strong></td>
+      <td>${j.company}</td>
+      <td style="color:var(--muted);">${j.location}</td>
+      <td><span class="badge badge-blue">${j.type}</span></td>
+      <td style="color:var(--muted);">${j.salary || "—"}</td>
+      <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">${fmtDate(j.postedDate)}</td>
+      <td>
+        <div class="act-row">
+          <button class="act-btn act-delete" title="Remove job listing"
+            onclick="openConfirm('Remove this job?','<strong>${escHtml(j.title)}</strong> at ${escHtml(j.company)} will be permanently removed.',()=>deleteRecord('jobs','${j._id}'))">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join("");
+  }
+
+  // ══════════════════════════════════════
+  //  ACTIONS
+  // ══════════════════════════════════════
+  async function deleteRecord(type, id) {
+    closeModal();
+    const token = localStorage.getItem("jobguard_token");
+    try {
+      const res = await fetch(`${API}/admin/${type}/${id}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) { showToast(data.message || "Deleted successfully", "✓"); fetchDashboardData(); }
+      else showToast(data.message || "Delete failed", "✗");
+    } catch(err) { showToast("Server error — check connection", "✗"); }
+  }
+
+  async function updateScamStatus(id, newStatus) {
+    const token = localStorage.getItem("jobguard_token");
+    try {
+      const res = await fetch(`${API}/admin/scam-reports/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) { showToast(`Status updated to "${newStatus}"`, "✓"); fetchDashboardData(); }
+      else showToast("Update failed", "✗");
+    } catch(err) { showToast("Server error", "✗"); }
+  }
+
+  async function postNewJob() {
+    const title    = document.getElementById("job-title").value.trim();
+    const company  = document.getElementById("job-company").value.trim();
+    const location = document.getElementById("job-location").value.trim();
+    const type     = document.getElementById("job-type").value;
+    const salary   = document.getElementById("job-salary").value.trim();
+    const skills   = document.getElementById("job-skills").value.trim();
+
+    if (!title || !company || !location || !type) {
+      showToast("Please fill in all required fields", "✗"); return;
+    }
+
+    try {
+      const res = await fetch(`${API}/jobs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, company, location, type, salary, skills })
+      });
+      if (res.ok || res.status === 201) {
+        showToast(`Job "${title}" posted successfully`, "✓");
+        toggleJobForm();
+        // Clear form
+        ["job-title","job-company","job-location","job-salary","job-skills"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("job-type").value = "";
+        fetchDashboardData();
+      } else {
+        showToast("Failed to post job", "✗");
+      }
+    } catch(err) {
+      showToast("Server error — is backend running?", "✗");
+    }
+  }
+
+  function toggleJobForm() {
+    const form = document.getElementById("add-job-form");
+    form.style.display = form.style.display === "none" ? "block" : "none";
+  }
+
+  // ══════════════════════════════════════
+  //  LIVE SEARCH
+  // ══════════════════════════════════════
+  function filterTable(inputId, tbodyId) {
+    const q    = document.getElementById(inputId).value.toLowerCase();
+    const rows = document.getElementById(tbodyId).querySelectorAll("tr");
+    rows.forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
+
+  // ══════════════════════════════════════
+  //  MODAL
+  // ══════════════════════════════════════
+  let _pendingAction = null;
+
+  function openConfirm(title, body, action) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").innerHTML = body;
+    _pendingAction = action;
+    document.getElementById("modal-confirm-btn").onclick = () => { if(_pendingAction) _pendingAction(); };
+    document.getElementById("confirm-modal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("confirm-modal").classList.remove("open");
+    _pendingAction = null;
+  }
+
+  // Close modal on overlay click
+  document.getElementById("confirm-modal").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ══════════════════════════════════════
+  //  LOGOUT
+  // ══════════════════════════════════════
+  function confirmLogout() {
+    closeModal();
+    localStorage.clear();
+    window.location.href = "Home.html";
+  }
+
+  // ══════════════════════════════════════
+  //  HELPERS
+  // ══════════════════════════════════════
+  function fmtDate(dateStr) {
+    if (!dateStr) return "—";
+    return new Date(dateStr).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+  }
+
+  function statusBadge(status) {
+    const map = {
+      "Under Review": "badge-orange",
+      "Verified Scam": "badge-red",
+      "Resolved": "badge-green"
+    };
+    const cls = map[status] || "badge-gray";
+    return `<span class="badge ${cls}">${status || "Unknown"}</span>`;
+  }
+
+  function escHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function showToast(msg, icon="✓", duration=3200) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent  = msg;
+    document.getElementById("toast-icon").textContent = icon;
+    toast.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+  }
+</script>
+</body>
+</html>

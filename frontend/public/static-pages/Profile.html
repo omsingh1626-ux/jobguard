@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – My Career Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --ink: #0a0a0f;
+      --ink-2: #1a1a2e;
+      --surface: #f5f4f0;
+      --surface-2: #eceae3;
+      --white: #ffffff;
+      --muted: #6b6b78;
+      --accent: #e8500a;
+      --accent-2: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: rgba(0,0,0,0.08);
+      --sidebar-w: 260px;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--surface); color:var(--ink); display:flex; min-height:100vh; overflow-x:hidden; }
+    a { text-decoration:none; color:inherit; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width:var(--sidebar-w); background:var(--ink-2); color:white;
+      display:flex; flex-direction:column;
+      position:fixed; height:100vh; top:0; left:0; z-index:200;
+      padding:32px 20px; transition:transform 0.3s ease;
+      overflow-y:auto;
+    }
+    .sidebar-logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; display:flex; align-items:center; gap:10px; margin-bottom:40px; padding-bottom:28px; border-bottom:1px solid rgba(255,255,255,0.08); }
+    .logo-shield-sm { width:30px; height:30px; background:var(--accent); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; }
+
+    /* User card in sidebar */
+    .sidebar-user-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px; margin-bottom:28px; display:flex; align-items:center; gap:12px; }
+    .sidebar-avatar { width:42px; height:42px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:white; flex-shrink:0; border:2px solid rgba(255,255,255,0.15); }
+    .sidebar-user-info { overflow:hidden; }
+    .sidebar-user-name { font-weight:600; font-size:0.875rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sidebar-user-email { font-size:0.72rem; color:rgba(255,255,255,0.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .nav-section-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.3); margin:16px 10px 8px; }
+    .nav-link { display:flex; align-items:center; gap:12px; padding:11px 14px; color:rgba(255,255,255,0.55); border-radius:10px; margin-bottom:2px; transition:all 0.2s; font-size:0.875rem; font-weight:500; cursor:pointer; border:none; background:none; width:100%; text-align:left; }
+    .nav-link i { width:18px; text-align:center; font-size:0.85rem; flex-shrink:0; }
+    .nav-link:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.9); }
+    .nav-link.active { background:rgba(232,80,10,0.18); color:white; }
+    .nav-link.active i { color:var(--accent); }
+    .nav-link .nav-badge { margin-left:auto; background:var(--accent); color:white; font-size:0.65rem; font-weight:700; padding:2px 7px; border-radius:100px; }
+
+    .sidebar-bottom { margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,0.08); }
+    .btn-logout { display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; border-radius:10px; border:none; background:rgba(220,38,38,0.12); color:rgba(239,68,68,0.85); font-size:0.875rem; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+    .btn-logout:hover { background:rgba(220,38,38,0.22); color:#ef4444; }
+
+    /* ── MAIN ── */
+    .main { margin-left:var(--sidebar-w); flex:1; padding:40px 48px; max-width:calc(100vw - var(--sidebar-w)); min-height:100vh; }
+
+    /* ── TOP BAR ── */
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:36px; }
+    .page-title-block h1 { font-family:'Syne',sans-serif; font-size:1.75rem; font-weight:800; letter-spacing:-0.03em; line-height:1.1; }
+    .page-title-block p { color:var(--muted); font-size:0.875rem; margin-top:4px; }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .topbar-date { font-size:0.8rem; color:var(--muted); background:white; border:1px solid var(--border); padding:7px 14px; border-radius:8px; }
+
+    /* ── VIEW SECTIONS ── */
+    .view-section { display:none; animation:fadeIn 0.25s ease; }
+    .view-section.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+    /* ── CARDS ── */
+    .card { background:white; border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:24px; }
+    .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .card-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; }
+    .card-sub { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+
+    /* ── STATS GRID ── */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .stat-card { background:white; border:1px solid var(--border); border-radius:14px; padding:20px; position:relative; overflow:hidden; transition:all 0.2s; }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.07); }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:14px 14px 0 0; }
+    .stat-card.s-blue::before { background:var(--accent-2); }
+    .stat-card.s-orange::before { background:var(--accent); }
+    .stat-card.s-green::before { background:var(--success); }
+    .stat-card.s-ink::before { background:var(--ink); }
+    .stat-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin-bottom:10px; }
+    .stat-value { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; letter-spacing:-0.03em; line-height:1; }
+    .stat-sub { font-size:0.75rem; color:var(--muted); margin-top:6px; }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap { background:white; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:24px; }
+    .progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .progress-label { font-size:0.875rem; font-weight:600; }
+    .progress-pct { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; color:var(--accent); }
+    .progress-bar-track { background:var(--surface-2); border-radius:100px; height:8px; overflow:hidden; }
+    .progress-bar-fill { height:100%; background:linear-gradient(90deg, var(--accent), #f97316); border-radius:100px; width:0%; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+    .progress-tips { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    .progress-tip { font-size:0.75rem; color:var(--muted); background:var(--surface); padding:4px 10px; border-radius:6px; display:flex; align-items:center; gap:5px; }
+    .progress-tip.done { color:var(--success); background:#f0fdf4; }
+    .progress-tip.done i { color:var(--success); }
+    .progress-tip.pending i { color:var(--muted); }
+
+    /* ── ACTIVITY TABLE ── */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead th { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--border); text-align:left; }
+    tbody td { padding:14px; font-size:0.875rem; border-bottom:1px solid #f5f4f0; vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover td { background:#fafafa; }
+    .pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:100px; font-size:0.72rem; font-weight:700; }
+    .pill-green { background:#f0fdf4; color:#065f46; }
+    .pill-blue { background:#eff6ff; color:#1e40af; }
+    .pill-orange { background:#fff7ed; color:#9a3412; }
+    .pill-gray { background:var(--surface); color:var(--muted); }
+    .company-cell { display:flex; align-items:center; gap:10px; }
+    .company-logo-sm { width:30px; height:30px; border-radius:7px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; color:var(--muted); flex-shrink:0; }
+    .empty-state { text-align:center; padding:48px 20px; color:var(--muted); }
+    .empty-state i { font-size:2.5rem; margin-bottom:14px; opacity:0.3; display:block; }
+    .empty-state p { font-size:0.9rem; }
+
+    /* ── PROFILE FORM ── */
+    .profile-top { display:flex; align-items:center; gap:20px; margin-bottom:28px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+    .avatar-big { width:72px; height:72px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:1.8rem; color:white; flex-shrink:0; border:3px solid white; box-shadow:0 0 0 3px var(--accent); }
+    .avatar-info h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; }
+    .avatar-info p { font-size:0.85rem; color:var(--muted); margin-top:3px; }
+    .avatar-info .joined { font-size:0.78rem; color:var(--muted); margin-top:6px; display:flex; align-items:center; gap:6px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+    .form-group { display:flex; flex-direction:column; gap:7px; }
+    .form-group label { font-size:0.8rem; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:0.04em; }
+    .form-group label .required { color:var(--accent); }
+    .form-control { padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--ink); background:var(--surface); outline:none; transition:all 0.2s; }
+    .form-control:focus { border-color:var(--accent); background:white; box-shadow:0 0 0 3px rgba(232,80,10,0.08); }
+    .form-control:disabled { opacity:0.55; cursor:not-allowed; }
+    .form-section-title { font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.07em; margin:24px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .form-actions { display:flex; gap:12px; margin-top:24px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 22px; border-radius:10px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; border:none; transition:all 0.2s; }
+    .btn-primary { background:var(--ink); color:white; }
+    .btn-primary:hover { background:#222; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .btn-ghost { background:white; color:var(--ink); border:1.5px solid var(--border); }
+    .btn-ghost:hover { background:var(--surface); }
+    .btn-danger-ghost { background:white; color:var(--danger); border:1.5px solid rgba(220,38,38,0.2); }
+    .btn-danger-ghost:hover { background:#fef2f2; }
+
+    /* Password strength */
+    .pw-strength { height:4px; border-radius:100px; margin-top:8px; background:var(--surface-2); overflow:hidden; }
+    .pw-strength-fill { height:100%; width:0%; border-radius:100px; transition:all 0.3s; }
+    .pw-hint { font-size:0.75rem; color:var(--muted); margin-top:5px; }
+
+    /* ── SCANS SECTION ── */
+    .scans-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .scan-card { background:white; border:1px solid var(--border); border-radius:14px; padding:20px; transition:all 0.2s; cursor:pointer; }
+    .scan-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.07); }
+    .scan-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+    .scan-type-badge { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; padding:3px 9px; border-radius:100px; }
+    .scan-type-resume { background:#f0fdf4; color:#065f46; }
+    .scan-type-scam { background:#fef2f2; color:#991b1b; }
+    .scan-card h4 { font-weight:600; font-size:0.9rem; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .scan-card p { font-size:0.78rem; color:var(--muted); }
+    .scan-score { font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; }
+
+    /* ── QUICK ACTIONS ── */
+    .quick-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+    .quick-btn { background:white; border:1px solid var(--border); border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s; text-decoration:none; color:inherit; }
+    .quick-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.08); border-color:rgba(0,0,0,0.12); }
+    .quick-btn-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+    .qb-orange { background:#fff7ed; color:var(--accent); }
+    .qb-blue { background:#eff6ff; color:var(--accent-2); }
+    .qb-green { background:#f0fdf4; color:var(--success); }
+    .quick-btn-text { font-size:0.85rem; font-weight:600; }
+    .quick-btn-sub { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+
+    /* ── MOBILE ── */
+    .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:150; }
+    .mobile-topbar { display:none; background:white; border-bottom:1px solid var(--border); padding:14px 20px; position:sticky; top:0; z-index:100; justify-content:space-between; align-items:center; }
+    .mobile-menu-btn { background:none; border:1px solid var(--border); padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--ink); font-size:0.9rem; }
+
+    /* ── TOAST ── */
+    #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ── CONFIRM MODAL ── */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:white; border-radius:16px; padding:32px; max-width:400px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:modalIn 0.2s ease; }
+    @keyframes modalIn { from{transform:scale(0.92);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:10px; }
+    .modal p { font-size:0.9rem; color:var(--muted); margin-bottom:24px; line-height:1.6; }
+    .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+
+    @media(max-width:1024px) {
+      .stats-grid { grid-template-columns:1fr 1fr; }
+      .scans-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .sidebar-overlay.open { display:block; }
+      .main { margin-left:0; padding:0; }
+      .mobile-topbar { display:flex; }
+      .main-content-inner { padding:20px 16px; }
+      .stats-grid { grid-template-columns:1fr 1fr; }
+      .quick-actions { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="logout-modal">
+  <div class="modal">
+    <h3>Sign out of JobGuard?</h3>
+    <p>You'll need to log in again to access your dashboard, applications, and saved data.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger-ghost" onclick="confirmLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-icon">✓</span> <span id="toast-msg">Saved!</span></div>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-shield-sm"><i class="fa-solid fa-shield-halved"></i></div>
+    JobGuard
+  </div>
+
+  <div class="sidebar-user-card">
+    <div class="sidebar-avatar" id="sidebar-avatar">U</div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+      <div class="sidebar-user-email" id="sidebar-email">—</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Menu</div>
+  <button class="nav-link active" onclick="switchView('overview', this)"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
+  <button class="nav-link" onclick="switchView('applications', this)"><i class="fa-solid fa-paper-plane"></i> Applications <span class="nav-badge" id="app-count-badge">0</span></button>
+  <button class="nav-link" onclick="switchView('scans', this)"><i class="fa-solid fa-magnifying-glass-chart"></i> My Scans</button>
+  <button class="nav-link" onclick="switchView('settings', this)"><i class="fa-solid fa-user-gear"></i> Profile Settings</button>
+
+  <div class="nav-section-label">Navigate</div>
+  <a href="/" class="nav-link"><i class="fa-solid fa-house"></i> Back to Home</a>
+  <a href="/resume-check" target="_top" class="nav-link"><i class="fa-regular fa-file-lines"></i> Resume Check</a>
+  <a href="/scam-check" target="_top" class="nav-link"><i class="fa-solid fa-shield-virus"></i> Scam Check</a>
+  <a href="/jobs" target="_top" class="nav-link"><i class="fa-solid fa-briefcase"></i> Browse Jobs</a>
+
+  <div class="sidebar-bottom">
+    <button class="btn-logout" onclick="openLogoutModal()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+  </div>
+</aside>
+
+<!-- MOBILE TOPBAR -->
+<div class="mobile-topbar">
+  <button class="mobile-menu-btn" onclick="openSidebar()"><i class="fa-solid fa-bars"></i></button>
+  <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;display:flex;align-items:center;gap:8px;">
+    <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> JobGuard
+  </div>
+  <div class="sidebar-avatar" id="mobile-avatar" style="width:34px;height:34px;font-size:0.85rem;cursor:pointer;" onclick="switchView('settings', document.querySelector('[data-view=settings]'))">U</div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="main-content-inner" style="padding-top:28px;">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="page-title-block">
+        <h1 id="welcome-text">Welcome back!</h1>
+        <p id="location-tag"><i class="fa-solid fa-location-dot" style="color:var(--accent);"></i> <span id="location-text">Set your location</span></p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="today-date">—</div>
+      </div>
+    </div>
+
+    <!-- ── OVERVIEW VIEW ── -->
+    <div id="view-overview" class="view-section active">
+
+      <!-- Profile Completion -->
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <div>
+            <div class="progress-label">Profile Completion</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Complete your profile to unlock all features</div>
+          </div>
+          <div class="progress-pct" id="progress-pct">0%</div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-tips" id="progress-checklist"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card s-blue">
+          <div class="stat-label">Applications</div>
+          <div class="stat-value" id="stat-apps">0</div>
+          <div class="stat-sub">jobs applied to</div>
+        </div>
+        <div class="stat-card s-orange">
+          <div class="stat-label">Resumes Checked</div>
+          <div class="stat-value" id="stat-resumes">0</div>
+          <div class="stat-sub">total scans run</div>
+        </div>
+        <div class="stat-card s-green">
+          <div class="stat-label">Scam Checks</div>
+          <div class="stat-value" id="stat-scams">0</div>
+          <div class="stat-sub">postings verified</div>
+        </div>
+        <div class="stat-card s-ink">
+          <div class="stat-label">Account Status</div>
+          <div class="stat-value" style="font-size:1.1rem;color:var(--success);display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-circle-check" style="font-size:1rem;"></i> Active</div>
+          <div class="stat-sub" id="stat-member-since">Member since —</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="/resume-check" target="_top" class="quick-btn">
+          <div class="quick-btn-icon qb-orange"><i class="fa-regular fa-file-lines"></i></div>
+          <div><div class="quick-btn-text">Check Resume</div><div class="quick-btn-sub">Upload & analyze</div></div>
+        </a>
+        <a href="/scam-check" target="_top" class="quick-btn">
+          <div class="quick-btn-icon qb-blue"><i class="fa-solid fa-shield-virus"></i></div>
+          <div><div class="quick-btn-text">Detect Scam</div><div class="quick-btn-sub">Verify a job posting</div></div>
+        </a>
+        <a href="/jobs" target="_top" class="quick-btn">
+          <div class="quick-btn-icon qb-green"><i class="fa-solid fa-briefcase"></i></div>
+          <div><div class="quick-btn-text">Browse Jobs</div><div class="quick-btn-sub">Verified listings</div></div>
+        </a>
+      </div>
+
+      <!-- Recent Applications -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Applications</div>
+            <div class="card-sub">Your latest job applications</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:0.8rem;padding:7px 14px;" onclick="switchView('applications', document.querySelectorAll('.nav-link')[1])">
+            View All <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Company</th><th>Role</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="recent-apps-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── APPLICATIONS VIEW ── -->
+    <div id="view-applications" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">All Applications</div>
+            <div class="card-sub" id="app-count-label">Loading...</div>
+          </div>
+          <a href="/jobs" target="_top" class="btn btn-primary" style="font-size:0.8rem;padding:9px 16px;">
+            <i class="fa-solid fa-plus"></i> Find More Jobs
+          </a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Company</th><th>Role</th><th>Type</th><th>Date Applied</th><th>Status</th></tr></thead>
+            <tbody id="full-apps-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCANS VIEW ── -->
+    <div id="view-scans" class="view-section">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Scan History</div>
+            <div class="card-sub">Recent resume checks and scam detections</div>
+          </div>
+        </div>
+        <div class="scans-grid" id="scans-grid"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <a href="/resume-check" target="_top" class="card" style="cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;">
+          <div class="quick-btn-icon qb-orange" style="width:48px;height:48px;flex-shrink:0;"><i class="fa-regular fa-file-lines" style="font-size:1.1rem;"></i></div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:3px;">Run New Resume Check</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Upload your latest resume for analysis</div>
+          </div>
+          <i class="fa-solid fa-arrow-right" style="margin-left:auto;color:var(--muted);"></i>
+        </a>
+        <a href="/scam-check" target="_top" class="card" style="cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;">
+          <div class="quick-btn-icon qb-blue" style="width:48px;height:48px;flex-shrink:0;"><i class="fa-solid fa-shield-virus" style="font-size:1.1rem;"></i></div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:3px;">Run New Scam Check</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Paste a job posting to detect fraud</div>
+          </div>
+          <i class="fa-solid fa-arrow-right" style="margin-left:auto;color:var(--muted);"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS VIEW ── -->
+    <div id="view-settings" class="view-section">
+      <div class="card" style="max-width:720px;">
+
+        <div class="profile-top">
+          <div class="avatar-big" id="settings-avatar">U</div>
+          <div class="avatar-info">
+            <h3 id="settings-name">Your Name</h3>
+            <p id="settings-email"><a href="/cdn-cgi/l/email-protection" target="_top" class="__cf_email__" data-cfemail="c3baacb6b183a6aea2aaafeda0acae">[email&#160;protected]</a></p>
+            <div class="joined"><i class="fa-solid fa-calendar-check" style="color:var(--success);"></i> <span id="settings-joined">Member since —</span></div>
+          </div>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <div class="form-section-title">Personal Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name <span class="required">*</span></label>
+              <input type="text" id="edit-name" class="form-control" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="edit-email" class="form-control" disabled>
+              <span style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Email cannot be changed</span>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="edit-phone" class="form-control" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+              <label>Date of Birth</label>
+              <input type="date" id="edit-dob" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="edit-gender" class="form-control">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Current City / Location</label>
+              <input type="text" id="edit-location" class="form-control" placeholder="e.g. Ahmedabad, Gujarat">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Career Objective / Bio</label>
+            <textarea id="edit-bio" class="form-control" rows="3" placeholder="Briefly describe your career goals or skills..." style="resize:vertical;"></textarea>
+          </div>
+
+          <div class="form-section-title">Security</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="edit-password" class="form-control" placeholder="Leave blank to keep current" autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+              <div class="pw-strength"><div class="pw-strength-fill" id="pw-fill"></div></div>
+              <div class="pw-hint" id="pw-hint">Enter new password to update</div>
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" id="edit-confirm-password" class="form-control" placeholder="Re-enter new password" autocomplete="new-password">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            <button type="button" class="btn btn-ghost" onclick="resetForm()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+          </div>
+        </form>
+
+        <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border);">
+          <div style="font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;color:var(--danger);margin-bottom:12px;">Danger Zone</div>
+          <button class="btn btn-danger-ghost" onclick="showToast('Account deletion is not available in this demo.', '⚠')">
+            <i class="fa-solid fa-trash"></i> Delete My Account
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /main-content-inner -->
+</main>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  const API = "http://localhost:5000";
+
+  // ═══════════════════════════════════════════════
+  //  BOOT
+  // ═══════════════════════════════════════════════
+  document.addEventListener("DOMContentLoaded", async () => {
+    const email = localStorage.getItem("jobguard_session");
+    if (!email) { window.location.href = "Login.html"; return; }
+
+    initDate();
+    showPageLoader(true);
+
+    try {
+      const profile = await fetchProfile(email);
+      syncToLocalStorage(profile);
+      renderDashboard(profile);
+      calculateProgress(profile);
+      await loadApplications(email);
+      buildScansHistory(profile);
+    } catch (err) {
+      console.warn("Server unreachable, using localStorage fallback:", err.message);
+      const fallback = buildProfileFromLocalStorage(email);
+      renderDashboard(fallback);
+      calculateProgress(fallback);
+      await loadApplications(email);
+      buildScansHistory(fallback);
+      showToast("Offline mode — showing cached data", "⚠", 4000);
+    } finally {
+      showPageLoader(false);
+    }
+  });
+
+  // ═══════════════════════════════════════════════
+  //  API HELPERS
+  // ═══════════════════════════════════════════════
+
+  async function fetchProfile(email) {
+    const res = await fetch(`${API}/profile/${encodeURIComponent(email)}`);
+    if (!res.ok) throw new Error(`Profile fetch failed: ${res.status}`);
+    return res.json();
+  }
+
+  async function saveProfileToMongo(email, data) {
+    const res = await fetch(`${API}/profile/${encodeURIComponent(email)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.message || "Save failed"); }
+    return res.json();
+  }
+
+  async function resetPasswordOnServer(email, newPassword) {
+    const res = await fetch(`${API}/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, newPassword })
+    });
+    if (!res.ok) throw new Error("Password update failed");
+    return res.json();
+  }
+
+  async function deleteAccountOnServer(email) {
+    const res = await fetch(`${API}/profile/${encodeURIComponent(email)}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Delete failed");
+    return res.json();
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SYNC HELPERS
+  // ═══════════════════════════════════════════════
+
+  function syncToLocalStorage(profile) {
+    if (!profile) return;
+    const map = {
+      jobguard_name: profile.name, jobguard_phone: profile.phone,
+      jobguard_dob: profile.dob,   jobguard_gender: profile.gender,
+      jobguard_location: profile.location, jobguard_bio: profile.bio,
+    };
+    Object.entries(map).forEach(([k, v]) => { if (v !== undefined && v !== null) localStorage.setItem(k, v); });
+  }
+
+  function buildProfileFromLocalStorage(email) {
+    return {
+      name: localStorage.getItem("jobguard_name") || "User",
+      email, phone: localStorage.getItem("jobguard_phone") || "",
+      dob: localStorage.getItem("jobguard_dob") || "",
+      gender: localStorage.getItem("jobguard_gender") || "",
+      location: localStorage.getItem("jobguard_location") || "",
+      bio: localStorage.getItem("jobguard_bio") || "",
+      resumeScans: parseInt(localStorage.getItem("jobguard_resume_scans") || "0"),
+      scamChecks:  parseInt(localStorage.getItem("jobguard_scam_checks")  || "0"),
+      resumeScanHistory: JSON.parse(localStorage.getItem("jobguard_resume_scan_history") || "[]"),
+      scamScanHistory:   JSON.parse(localStorage.getItem("jobguard_scam_scan_history")   || "[]"),
+      createdAt: null
+    };
+  }
+
+  // ═══════════════════════════════════════════════
+  //  RENDER DASHBOARD
+  // ═══════════════════════════════════════════════
+
+  function renderDashboard(profile) {
+    const name     = profile.name || "User";
+    const email    = profile.email || localStorage.getItem("jobguard_session") || "";
+    const location = profile.location || "";
+
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    document.getElementById("welcome-text").textContent = `${greeting}, ${name.split(" ")[0]}!`;
+    document.getElementById("location-text").textContent = location || "Set your location";
+
+    const initial = name.charAt(0).toUpperCase();
+    ["sidebar-avatar","mobile-avatar","settings-avatar"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.textContent = initial;
+    });
+    document.getElementById("sidebar-name").textContent  = name;
+    document.getElementById("sidebar-email").textContent = email;
+    document.getElementById("settings-name").textContent = name;
+    document.getElementById("settings-email").textContent = email;
+
+    const sinceDate = profile.createdAt
+            ? new Date(profile.createdAt).toLocaleDateString("en-IN", { month:"long", year:"numeric" })
+            : "recently";
+    document.querySelectorAll("#stat-member-since, #settings-joined").forEach(el => {
+      if (el) el.textContent = "Member since " + sinceDate;
+    });
+
+    document.getElementById("stat-resumes").textContent = profile.resumeScans ?? 0;
+    document.getElementById("stat-scams").textContent   = profile.scamChecks  ?? 0;
+
+    document.getElementById("edit-name").value     = name;
+    document.getElementById("edit-email").value    = email;
+    document.getElementById("edit-phone").value    = profile.phone    || "";
+    document.getElementById("edit-dob").value      = profile.dob      || "";
+    document.getElementById("edit-gender").value   = profile.gender   || "";
+    document.getElementById("edit-location").value = profile.location || "";
+    document.getElementById("edit-bio").value      = profile.bio      || "";
+  }
+
+  function initDate() {
+    const el = document.getElementById("today-date");
+    if (el) el.textContent = new Date().toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long" });
+  }
+
+  // ═══════════════════════════════════════════════
+  //  PROFILE COMPLETION
+  // ═══════════════════════════════════════════════
+
+  function calculateProgress(profile) {
+    const checks = [
+      { field:"name",     label:"Name set" },
+      { field:"phone",    label:"Phone added" },
+      { field:"dob",      label:"Date of birth" },
+      { field:"gender",   label:"Gender selected" },
+      { field:"location", label:"Location set" },
+      { field:"bio",      label:"Bio written" },
+    ];
+    let filled = 0, html = "";
+    checks.forEach(c => {
+      const val = profile ? profile[c.field] : localStorage.getItem("jobguard_" + c.field);
+      const done = val && String(val).trim() !== "";
+      if (done) filled++;
+      html += `<div class="progress-tip ${done ? "done" : "pending"}">
+      <i class="fa-solid ${done ? "fa-circle-check" : "fa-circle"}"></i> ${c.label}</div>`;
+    });
+    const pct = Math.round((filled / checks.length) * 100);
+    document.getElementById("progress-pct").textContent = pct + "%";
+    document.getElementById("progress-checklist").innerHTML = html;
+    requestAnimationFrame(() => setTimeout(() => {
+      document.getElementById("progress-fill").style.width = pct + "%";
+    }, 200));
+  }
+
+  // ═══════════════════════════════════════════════
+  //  APPLICATIONS  — fetched from MongoDB
+  // ═══════════════════════════════════════════════
+
+  async function loadApplications(email) {
+    const recentBody = document.getElementById("recent-apps-body");
+    const fullBody   = document.getElementById("full-apps-body");
+    const badge      = document.getElementById("app-count-badge");
+    const label      = document.getElementById("app-count-label");
+
+    let applications = [];
+    try {
+      const [appsRes, jobsRes] = await Promise.all([
+        fetch(`${API}/my-applications/${encodeURIComponent(email)}`),
+        fetch(`${API}/jobs`)
+      ]);
+      const appIds  = await appsRes.json();
+      const allJobs = await jobsRes.json();
+      applications = allJobs
+              .filter(j => appIds.includes(j._id))
+              .map(j => ({ company:j.company, title:j.title, type:j.type||"Full-time", date:j.postedDate||null }));
+      localStorage.setItem("jobguard_applications", JSON.stringify(applications));
+    } catch (_) {
+      applications = JSON.parse(localStorage.getItem("jobguard_applications") || "[]");
+    }
+
+    const count = applications.length;
+    document.getElementById("stat-apps").textContent = count;
+    if (badge) badge.textContent = count;
+    if (label) label.textContent = `${count} application${count !== 1 ? "s" : ""} total`;
+
+    const empty = `<tr><td colspan="5"><div class="empty-state">
+    <i class="fa-solid fa-paper-plane"></i>
+    <p>No applications yet. <a href="/jobs" target="_top" style="color:var(--accent);font-weight:600;">Browse Jobs →</a></p>
+  </div></td></tr>`;
+    if (count === 0) { recentBody.innerHTML = empty; fullBody.innerHTML = empty; return; }
+
+    const colors = ["#e8500a","#2563eb","#059669","#7c3aed","#d97706","#0891b2"];
+    const statusMap = { "Submitted":"pill-gray","Under Review":"pill-blue","Shortlisted":"pill-orange","Offered":"pill-green" };
+
+    const buildRow = (j, full=false) => {
+      const col   = colors[(j.company||"A").charCodeAt(0) % colors.length];
+      const init  = (j.company||"?").charAt(0).toUpperCase();
+      const date  = j.date ? new Date(j.date).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN");
+      const stati = ["Submitted","Under Review"];
+      const status = stati[(j.company||"A").charCodeAt(0) % 2];
+      return `<tr>
+      <td><div class="company-cell">
+        <div class="company-logo-sm" style="background:${col}15;color:${col};">${init}</div>
+        <strong>${j.company}</strong></div></td>
+      <td>${j.title}</td>
+      ${full ? `<td><span class="pill pill-gray" style="font-size:0.7rem;">${j.type}</span></td>` : ""}
+      <td style="color:var(--muted);font-size:0.82rem;">${date}</td>
+      <td><span class="pill ${statusMap[status]||"pill-gray"}">${status}</span></td>
+    </tr>`;
+    };
+    recentBody.innerHTML = applications.slice(0,5).map(j => buildRow(j,false)).join("");
+    fullBody.innerHTML   = applications.map(j => buildRow(j,true)).join("");
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SCANS HISTORY  — from MongoDB profile
+  // ═══════════════════════════════════════════════
+
+  function buildScansHistory(profile) {
+    const grid = document.getElementById("scans-grid");
+    const resumeScans = (profile?.resumeScanHistory || []).map(s => ({...s, scanType:"resume"}));
+    const scamScans   = (profile?.scamScanHistory   || []).map(s => ({...s, scanType:"scam"}));
+    const all = [...resumeScans,...scamScans].sort((a,b) => new Date(b.date)-new Date(a.date));
+
+    if (all.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <i class="fa-solid fa-magnifying-glass-chart"></i>
+      <p>No scans yet. Try <a href="/resume-check" target="_top" style="color:var(--accent);font-weight:600;">Resume Checker</a> or <a href="/scam-check" target="_top" style="color:var(--accent);font-weight:600;">Scam Detector</a>.</p>
+    </div>`;
+      return;
+    }
+    grid.innerHTML = all.slice(0,6).map(s => {
+      const isR = s.scanType === "resume";
+      const sc  = s.score ?? 0;
+      const col = isR
+              ? (sc>=70?"var(--success)":sc>=40?"var(--warning)":"var(--danger)")
+              : (sc<30 ?"var(--success)":sc<60 ?"var(--warning)":"var(--danger)");
+      const date = s.date ? new Date(s.date).toLocaleDateString("en-IN") : "—";
+      return `<div class="scan-card" onclick="window.location.href='${isR?"ResumeCheck":"ScamCheck"}.html'">
+      <div class="scan-card-header">
+        <span class="scan-type-badge ${isR?"scan-type-resume":"scan-type-scam"}">${isR?"Resume":"Scam Check"}</span>
+        <div class="scan-score" style="color:${col};">${sc||"–"}</div>
+      </div>
+      <h4>${s.filename||s.company||"Untitled"}</h4>
+      <p>${date}</p>
+    </div>`;
+    }).join("");
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SWITCH VIEW
+  // ═══════════════════════════════════════════════
+
+  function switchView(viewId, triggerEl) {
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.getElementById(`view-${viewId}`).classList.add("active");
+    document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+    if (triggerEl) triggerEl.classList.add("active");
+
+    const titles = { overview:"Dashboard", applications:"Applications", scans:"My Scans", settings:"Profile Settings" };
+    const h1 = document.querySelector(".page-title-block h1");
+    const loc = document.querySelector(".page-title-block p");
+    if (viewId === "overview") {
+      h1.textContent = document.getElementById("welcome-text").textContent;
+      if (loc) loc.style.display = "block";
+    } else {
+      h1.textContent = titles[viewId] || "Dashboard";
+      if (loc) loc.style.display = "none";
+    }
+    closeSidebar();
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SAVE PROFILE → MongoDB PRIMARY, localStorage FALLBACK
+  // ═══════════════════════════════════════════════
+
+  document.getElementById("profile-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email    = localStorage.getItem("jobguard_session");
+    const name     = document.getElementById("edit-name").value.trim();
+    const phone    = document.getElementById("edit-phone").value.trim();
+    const dob      = document.getElementById("edit-dob").value;
+    const gender   = document.getElementById("edit-gender").value;
+    const location = document.getElementById("edit-location").value.trim();
+    const bio      = document.getElementById("edit-bio").value.trim();
+    const password = document.getElementById("edit-password").value;
+    const confirm  = document.getElementById("edit-confirm-password").value;
+
+    if (!name)                            { showToast("Name cannot be empty", "✗"); return; }
+    if (password && password !== confirm) { showToast("Passwords do not match", "✗"); return; }
+    if (password && password.length < 6) { showToast("Password needs 6+ characters", "✗"); return; }
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to MongoDB…';
+
+    try {
+      // ── 1. Save profile to MongoDB ──
+      const result = await saveProfileToMongo(email, { name, phone, dob, gender, location, bio });
+
+      // ── 2. Mirror to localStorage ──
+      syncToLocalStorage(result.user);
+      localStorage.setItem("jobguard_name", name);
+
+      // ── 3. Password update if provided ──
+      if (password) {
+        await resetPasswordOnServer(email, password);
+        showToast("Profile & password saved to MongoDB ✓", "✓");
+      } else {
+        showToast("Profile saved to MongoDB ✓", "✓");
+      }
+
+      calculateProgress(result.user);
+      renderDashboard(result.user);
+
+    } catch (err) {
+      // ── Offline fallback ──
+      console.warn("MongoDB save failed:", err.message);
+      const data = { name, phone, dob, gender, location, bio, email };
+      syncToLocalStorage(data);
+      if (password) { try { await resetPasswordOnServer(email, password); } catch(_) {} }
+      calculateProgress(data);
+      showToast("Saved locally (server unreachable)", "⚠");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+      document.getElementById("edit-password").value = "";
+      document.getElementById("edit-confirm-password").value = "";
+      document.getElementById("pw-fill").style.width = "0%";
+      document.getElementById("pw-hint").textContent = "Enter new password to update";
+      document.getElementById("pw-hint").style.color = "";
+    }
+  });
+
+  // ═══════════════════════════════════════════════
+  //  RESET FORM
+  // ═══════════════════════════════════════════════
+
+  async function resetForm() {
+    const email = localStorage.getItem("jobguard_session");
+    try {
+      const profile = await fetchProfile(email);
+      renderDashboard(profile);
+    } catch(_) {
+      renderDashboard(buildProfileFromLocalStorage(email));
+    }
+    ["edit-password","edit-confirm-password"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("pw-fill").style.width = "0%";
+    document.getElementById("pw-hint").textContent = "Enter new password to update";
+    document.getElementById("pw-hint").style.color = "";
+    showToast("Form reset to saved values", "↺");
+  }
+
+  // ═══════════════════════════════════════════════
+  //  DELETE ACCOUNT
+  // ═══════════════════════════════════════════════
+
+  function openDeleteModal() {
+    const modal = document.getElementById("logout-modal");
+    modal.querySelector("h3").textContent = "Delete your account?";
+    modal.querySelector("p").textContent  = "This permanently removes your profile, applications, and all history from MongoDB. Cannot be undone.";
+    modal.querySelector(".modal-actions").innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal(); restoreLogoutModal();">Cancel</button>
+    <button class="btn btn-danger-ghost" onclick="confirmDeleteAccount()">
+      <i class="fa-solid fa-trash"></i> Yes, Delete Forever
+    </button>`;
+    modal.classList.add("open");
+  }
+
+  async function confirmDeleteAccount() {
+    const email = localStorage.getItem("jobguard_session");
+    closeModal();
+    try {
+      await deleteAccountOnServer(email);
+      localStorage.clear();
+      showToast("Account deleted. Redirecting…", "✓");
+      setTimeout(() => window.location.href = "Home.html", 1500);
+    } catch(err) {
+      showToast("Could not delete: " + err.message, "✗");
+    }
+  }
+
+  function restoreLogoutModal() {
+    document.getElementById("logout-modal").querySelector("h3").textContent = "Sign out of JobGuard?";
+    document.getElementById("logout-modal").querySelector("p").textContent  = "You'll need to log in again to access your dashboard.";
+    document.getElementById("logout-modal").querySelector(".modal-actions").innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-danger-ghost" onclick="confirmLogout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+    </button>`;
+  }
+
+  // Wire delete button
+  document.querySelector(".btn-danger-ghost").addEventListener("click", openDeleteModal);
+
+  // ═══════════════════════════════════════════════
+  //  PASSWORD STRENGTH
+  // ═══════════════════════════════════════════════
+
+  function checkPasswordStrength(pw) {
+    const fill = document.getElementById("pw-fill");
+    const hint = document.getElementById("pw-hint");
+    if (!pw) { fill.style.width="0%"; hint.textContent="Enter new password to update"; hint.style.color=""; return; }
+    let score = 0;
+    if (pw.length >= 8)           score++;
+    if (/[A-Z]/.test(pw))        score++;
+    if (/[0-9]/.test(pw))        score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    const L = [
+      {color:"var(--danger)",  width:"25%",  text:"Weak — add uppercase & numbers"},
+      {color:"var(--warning)", width:"50%",  text:"Fair — try adding a symbol"},
+      {color:"#3b82f6",        width:"75%",  text:"Good password"},
+      {color:"var(--success)", width:"100%", text:"Strong password ✓"},
+    ];
+    const lvl = L[Math.min(score-1, 3)];
+    fill.style.width=lvl.width; fill.style.background=lvl.color;
+    hint.textContent=lvl.text;  hint.style.color=lvl.color;
+  }
+
+  // ═══════════════════════════════════════════════
+  //  LOGOUT MODAL
+  // ═══════════════════════════════════════════════
+
+  function openLogoutModal() { restoreLogoutModal(); document.getElementById("logout-modal").classList.add("open"); }
+  function closeModal()      { document.getElementById("logout-modal").classList.remove("open"); }
+  function confirmLogout() {
+    localStorage.removeItem("jobguard_session");
+    localStorage.removeItem("jobguard_name");
+    localStorage.removeItem("jobguard_login_time");
+    window.location.href = "Home.html";
+  }
+
+  // ═══════════════════════════════════════════════
+  //  MOBILE SIDEBAR
+  // ═══════════════════════════════════════════════
+
+  function openSidebar() {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebar-overlay").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar-overlay").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  // ═══════════════════════════════════════════════
+  //  PAGE LOADER
+  // ═══════════════════════════════════════════════
+
+  function showPageLoader(show) {
+    let loader = document.getElementById("page-loader");
+    if (!loader && show) {
+      loader = document.createElement("div");
+      loader.id = "page-loader";
+      loader.style.cssText = `position:fixed;inset:0;background:rgba(245,244,240,0.9);
+      backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;
+      justify-content:center;gap:12px;font-family:'Syne',sans-serif;
+      font-size:0.9rem;font-weight:700;color:var(--muted);`;
+      loader.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--accent);font-size:1.2rem;"></i> Loading your profile…`;
+      document.body.appendChild(loader);
+    }
+    if (loader) loader.style.display = show ? "flex" : "none";
+  }
+
+  // ═══════════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════════
+
+  function showToast(msg, icon="✓", duration=3200) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent  = msg;
+    document.getElementById("toast-icon").textContent = icon;
+    toast.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+  }
+</script>
+</body>
+</html>

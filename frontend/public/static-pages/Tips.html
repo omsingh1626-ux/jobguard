@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobGuard – Resume Improvement Tips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ══════════════════════════════════════
+       ROOT & RESET
+    ══════════════════════════════════════ */
+    :root {
+      --ink:        #0a0a0f;
+      --ink-2:      #1a1a2e;
+      --surface:    #f5f4f0;
+      --surface-2:  #eceae3;
+      --white:      #ffffff;
+      --muted:      #6b6b78;
+      --accent:     #e8500a;
+      --accent-2:   #2563eb;
+      --border:     rgba(0,0,0,0.08);
+      --card-shadow:0 2px 20px rgba(0,0,0,0.06);
+      --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+
+      --green:      #16a34a;
+      --green-bg:   #dcfce7;
+      --red:        #dc2626;
+      --red-bg:     #fee2e2;
+      --amber:      #d97706;
+      --amber-bg:   #fef3c7;
+      --blue:       #2563eb;
+      --blue-bg:    #eff6ff;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'DM Sans', sans-serif;
+      background:var(--white);
+      color:var(--ink);
+      line-height:1.6;
+      overflow-x:hidden;
+      display:flex; flex-direction:column; min-height:100vh;
+    }
+    a { text-decoration:none; color:inherit; }
+    ul { list-style:none; }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--surface); }
+    ::-webkit-scrollbar-thumb { background:var(--ink); border-radius:3px; }
+
+    /* ══════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════ */
+    header {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      background:rgba(255,255,255,0.92);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);
+      padding:14px 0;
+      transition:box-shadow 0.3s;
+    }
+    header.scrolled { box-shadow:0 4px 30px rgba(0,0,0,0.08); }
+    .nav-inner {
+      max-width:1280px; margin:0 auto; padding:0 32px;
+      display:flex; align-items:center; gap:24px;
+    }
+    .logo {
+      font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800;
+      display:flex; align-items:center; gap:10px;
+      letter-spacing:-0.02em; white-space:nowrap;
+    }
+    .logo-shield {
+      width:32px; height:32px; background:var(--ink); border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-size:0.85rem; flex-shrink:0;
+    }
+    nav.nav-links { display:flex; gap:2px; margin-left:auto; }
+    nav.nav-links a {
+      font-size:0.875rem; font-weight:500; color:var(--muted);
+      padding:7px 11px; border-radius:6px; transition:all var(--transition);
+    }
+    nav.nav-links a:hover,
+    nav.nav-links a.active { color:var(--ink); background:var(--surface); }
+    .nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 20px; border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; cursor:pointer; border:none; transition:all var(--transition); white-space:nowrap; }
+    .btn-primary { background:var(--ink); color:white; }
+    .btn-primary:hover { background:#222; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .btn-ghost { background:transparent; color:var(--ink); border:1px solid var(--border); }
+    .btn-ghost:hover { background:var(--surface); }
+    .btn-xl { padding:14px 28px; font-size:0.95rem; font-weight:600; border-radius:10px; }
+
+    /* Dropdown */
+    .user-profile { position:relative; cursor:pointer; }
+    .avatar { width:36px; height:36px; border-radius:50%; background:var(--ink); color:white; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; text-transform:uppercase; border:2px solid var(--border); transition:border-color 0.2s; }
+    .user-profile:hover .avatar { border-color:var(--accent); }
+    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 10px); background:white; border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.12); width:220px; z-index:200; overflow:hidden; }
+    .user-profile:hover .dropdown-menu, .user-profile.is-active .dropdown-menu { display:block; animation:dropIn 0.15s ease; }
+    .dropdown-menu::before { content:""; position:absolute; top:-15px; left:0; right:0; height:15px; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+    .dropdown-header { padding:14px 16px; border-bottom:1px solid var(--border); }
+    .dh-label { font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px; }
+    .dh-email { font-size:0.85rem; font-weight:600; word-break:break-all; }
+    .dropdown-item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:0.875rem; font-weight:500; color:var(--ink); transition:background 0.15s; }
+    .dropdown-item:hover { background:var(--surface); }
+    .dropdown-item i { width:16px; color:var(--muted); font-size:0.8rem; }
+    .dropdown-item.danger { color:#dc2626; }
+    .dropdown-item.danger:hover { background:#fee2e2; }
+    .dropdown-item.danger i { color:#dc2626; }
+    .hidden { display:none !important; }
+
+    /* Mobile */
+    .menu-toggle { display:none; background:none; border:1px solid var(--border); padding:8px 11px; border-radius:8px; cursor:pointer; color:var(--ink); font-size:0.9rem; }
+    .mobile-nav { display:none; position:fixed; inset:0; top:65px; background:white; z-index:999; padding:20px 24px; flex-direction:column; gap:4px; border-top:1px solid var(--border); overflow-y:auto; }
+    .mobile-nav.open { display:flex; animation:slideDown 0.2s ease; }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);} }
+    .mobile-nav a { font-size:0.95rem; font-weight:500; padding:11px 14px; border-radius:8px; color:var(--ink); transition:background 0.2s; display:flex; align-items:center; gap:10px; }
+    .mobile-nav a:hover { background:var(--surface); }
+    .mobile-nav-sep { height:1px; background:var(--border); margin:8px 0; }
+
+    /* ══════════════════════════════════════
+       HERO
+    ══════════════════════════════════════ */
+    .page-hero {
+      padding:130px 32px 80px;
+      background:var(--surface);
+      text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .hero-bg {
+      position:absolute; inset:0; pointer-events:none;
+      background:
+              radial-gradient(ellipse 55% 60% at 10% 50%, rgba(22,163,74,0.06) 0%, transparent 70%),
+              radial-gradient(ellipse 45% 55% at 90% 50%, rgba(232,80,10,0.05) 0%, transparent 70%);
+    }
+    .hero-grid {
+      position:absolute; inset:0; pointer-events:none; opacity:0.3;
+      background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+      background-size:60px 60px;
+      mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);
+    }
+    .hero-eyebrow { display:inline-flex; align-items:center; gap:8px; background:white; border:1px solid var(--border); border-radius:100px; padding:6px 16px; font-size:0.8rem; font-weight:500; color:var(--muted); margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+    .dot-green { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.3);} }
+    .page-hero h1 { font-family:'Syne',sans-serif; font-size:clamp(2.2rem,4.5vw,3.4rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; margin-bottom:16px; position:relative; }
+    .page-hero h1 em { font-style:normal; color:var(--green); }
+    .page-hero .hero-sub { color:var(--muted); font-size:1rem; max-width:540px; margin:0 auto 40px; line-height:1.75; font-weight:300; position:relative; }
+
+    /* Quick nav pills */
+    .quick-nav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .qnav-pill { display:inline-flex; align-items:center; gap:7px; background:white; border:1px solid var(--border); border-radius:100px; padding:8px 18px; font-size:0.82rem; font-weight:600; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all var(--transition); cursor:pointer; }
+    .qnav-pill:hover { background:var(--ink); color:white; border-color:var(--ink); transform:translateY(-2px); }
+    .qnav-pill i { font-size:0.75rem; }
+
+    /* ══════════════════════════════════════
+       SECTION HELPERS
+    ══════════════════════════════════════ */
+    .section-wrap { max-width:1100px; margin:0 auto; padding:80px 32px; }
+    .bg-surface { background:var(--surface); }
+    .section-header { text-align:center; margin-bottom:52px; }
+    .section-tag { display:inline-block; background:var(--surface); border:1px solid var(--border); border-radius:100px; padding:5px 14px; font-size:0.75rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+    .bg-surface .section-tag { background:white; }
+    .section-title { font-family:'Syne',sans-serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; }
+    .section-sub { color:var(--muted); font-size:0.95rem; margin-top:10px; max-width:500px; margin-left:auto; margin-right:auto; line-height:1.7; }
+
+    /* ══════════════════════════════════════
+       RESUME SCORE METER  (interactive visual)
+    ══════════════════════════════════════ */
+    .score-band {
+      background:var(--ink-2); color:white; padding:64px 32px;
+    }
+    .score-band-inner { max-width:1100px; margin:0 auto; }
+    .score-band-header { text-align:center; margin-bottom:48px; }
+    .score-band-header h2 { font-family:'Syne',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:8px; }
+    .score-band-header p { color:rgba(255,255,255,0.5); font-size:0.9rem; }
+
+    .score-factors { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .score-factor {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+      border-radius:14px; padding:22px;
+    }
+    .sf-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .sf-label { font-size:0.82rem; font-weight:600; color:rgba(255,255,255,0.8); }
+    .sf-pct { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; }
+    .sf-bar-track { background:rgba(255,255,255,0.1); border-radius:100px; height:6px; overflow:hidden; }
+    .sf-bar-fill { height:100%; border-radius:100px; width:0; transition:width 1.4s cubic-bezier(0.4,0,0.2,1); }
+    .sf-desc { font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:10px; line-height:1.55; }
+
+    /* ══════════════════════════════════════
+       ATS TIPS  (tabbed cards)
+    ══════════════════════════════════════ */
+    .tips-tabs { display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); padding:4px; border-radius:12px; margin-bottom:28px; overflow-x:auto; }
+    .tips-tab { flex-shrink:0; padding:9px 18px; border-radius:9px; font-size:0.82rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all var(--transition); white-space:nowrap; }
+    .tips-tab.active { background:white; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    .tips-tab:hover:not(.active) { color:var(--ink); }
+    .tips-panel { display:none; animation:fadeUp 0.25s ease; }
+    .tips-panel.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);} }
+
+    .tips-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .tip-card {
+      background:white; border:1px solid var(--border); border-radius:14px;
+      padding:20px 22px; display:flex; gap:14px; align-items:flex-start;
+      transition:all 0.3s;
+    }
+    .tip-card:hover { box-shadow:var(--card-shadow); transform:translateY(-3px); }
+    .tip-bullet {
+      width:30px; height:30px; border-radius:8px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:0.78rem;
+      margin-top:1px;
+    }
+    .tb-green  { background:var(--green-bg); color:var(--green); }
+    .tb-blue   { background:var(--blue-bg);  color:var(--blue); }
+    .tb-amber  { background:var(--amber-bg); color:var(--amber); }
+    .tip-card h3 { font-size:0.88rem; font-weight:700; margin-bottom:5px; }
+    .tip-card p  { font-size:0.83rem; color:var(--muted); line-height:1.7; }
+
+    /* ══════════════════════════════════════
+       DO VS DON'T  (comparison table)
+    ══════════════════════════════════════ */
+    .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .compare-col { border-radius:16px; overflow:hidden; border:1px solid var(--border); }
+    .compare-head {
+      padding:16px 22px; display:flex; align-items:center; gap:10px;
+      font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:800;
+    }
+    .compare-head.do   { background:var(--green-bg); color:#14532d; }
+    .compare-head.dont { background:var(--red-bg);   color:#7f1d1d; }
+    .compare-head i { font-size:1rem; }
+    .compare-body { background:white; }
+    .compare-item {
+      display:flex; align-items:flex-start; gap:12px; padding:14px 20px;
+      border-bottom:1px solid var(--border); transition:background 0.15s;
+    }
+    .compare-item:last-child { border-bottom:none; }
+    .compare-item:hover { background:var(--surface); }
+    .ci-icon { font-size:0.8rem; margin-top:3px; flex-shrink:0; }
+    .ci-icon.ok  { color:var(--green); }
+    .ci-icon.bad { color:var(--red); }
+    .compare-item p { font-size:0.875rem; color:var(--ink); line-height:1.65; }
+    .compare-item p strong { font-weight:600; }
+
+    /* ══════════════════════════════════════
+       ACTION VERBS  (chip cloud)
+    ══════════════════════════════════════ */
+    .verbs-section { }
+    .verb-category { margin-bottom:28px; }
+    .verb-category:last-child { margin-bottom:0; }
+    .verb-cat-label {
+      font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em;
+      color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:8px;
+    }
+    .verb-cat-label::after { content:''; flex:1; height:1px; background:var(--border); }
+    .verb-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .verb-chip {
+      padding:6px 14px; border-radius:100px; font-size:0.8rem; font-weight:600;
+      border:1px solid var(--border); background:white; color:var(--ink);
+      cursor:pointer; transition:all var(--transition); user-select:none;
+    }
+    .verb-chip:hover { background:var(--ink); color:white; border-color:var(--ink); transform:scale(1.04); }
+    .verb-chip.copied { background:var(--green); color:white; border-color:var(--green); }
+
+    /* ══════════════════════════════════════
+       KEYWORD STRATEGY  (step cards)
+    ══════════════════════════════════════ */
+    .strategy-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .strategy-card {
+      background:white; border:1px solid var(--border); border-radius:16px;
+      padding:26px; position:relative; overflow:hidden; transition:all 0.3s;
+    }
+    .strategy-card:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(0,0,0,0.1); }
+    .strategy-card::before {
+      content:''; position:absolute; top:0; left:0; bottom:0; width:4px;
+    }
+    .sc-1::before { background:var(--blue); }
+    .sc-2::before { background:var(--green); }
+    .sc-3::before { background:var(--amber); }
+    .sc-4::before { background:var(--accent); }
+    .strategy-num { font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:800; color:var(--surface-2,#eceae3); line-height:1; margin-bottom:14px; transition:color 0.3s; }
+    .strategy-card:hover .strategy-num { color:rgba(0,0,0,0.06); }
+    .strategy-card h3 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:8px; }
+    .strategy-card p  { font-size:0.875rem; color:var(--muted); line-height:1.75; }
+
+    /* ══════════════════════════════════════
+       FAQ ACCORDION
+    ══════════════════════════════════════ */
+    .accordion { display:flex; flex-direction:column; gap:10px; }
+    .acc-item { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:white; }
+    .acc-header { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; cursor:pointer; transition:background var(--transition); user-select:none; }
+    .acc-header:hover { background:var(--surface); }
+    .acc-title { font-family:'Syne',sans-serif; font-size:0.92rem; font-weight:700; padding-right:12px; }
+    .acc-icon { font-size:0.75rem; color:var(--muted); transition:transform 0.25s ease; flex-shrink:0; }
+    .acc-item.open .acc-icon { transform:rotate(45deg); }
+    .acc-body { max-height:0; overflow:hidden; transition:max-height 0.35s ease; }
+    .acc-body-inner { padding:0 22px 20px; font-size:0.875rem; color:var(--muted); line-height:1.85; }
+    .acc-body-inner strong { color:var(--ink); font-weight:600; }
+
+    /* ══════════════════════════════════════
+       CTA
+    ══════════════════════════════════════ */
+    .cta-wrap { padding:0 32px 80px; }
+    .cta-inner { max-width:1100px; margin:0 auto; }
+    .cta-section { background:var(--ink-2); border-radius:20px; padding:72px 60px; text-align:center; position:relative; overflow:hidden; color:white; }
+    .cta-glow { position:absolute; inset:0; background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(22,163,74,0.14) 0%,transparent 70%); pointer-events:none; }
+    .cta-section h2 { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,3.5vw,2.6rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:12px; position:relative; }
+    .cta-section p { color:rgba(255,255,255,0.55); font-size:0.95rem; margin-bottom:36px; position:relative; }
+    .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .btn-cta-white { background:white; color:var(--ink); font-weight:600; }
+    .btn-cta-white:hover { background:var(--surface); transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .btn-cta-outline { background:transparent; color:white; border:1px solid rgba(255,255,255,0.3); }
+    .btn-cta-outline:hover { background:rgba(255,255,255,0.08); }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    footer { background:var(--surface); border-top:1px solid var(--border); padding:64px 32px 32px; margin-top:auto; }
+    .footer-inner { max-width:1280px; margin:0 auto; }
+    .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:56px; }
+    .footer-brand .logo { margin-bottom:14px; }
+    .footer-brand p { font-size:0.875rem; color:var(--muted); line-height:1.75; max-width:280px; }
+    .footer-social { display:flex; gap:10px; margin-top:20px; }
+    .social-btn { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--muted); transition:all 0.2s; cursor:pointer; }
+    .social-btn:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .footer-col h5 { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:18px; color:var(--ink); }
+    .footer-col li { margin-bottom:10px; }
+    .footer-col li a { font-size:0.875rem; color:var(--muted); transition:color 0.2s; }
+    .footer-col li a:hover { color:var(--ink); }
+    .footer-bottom { border-top:1px solid var(--border); padding-top:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-bottom p { font-size:0.8rem; color:var(--muted); }
+    .footer-badges { display:flex; gap:10px; }
+    .f-badge { background:white; border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:0.72rem; color:var(--muted); font-weight:500; }
+
+    /* ══════════════════════════════════════
+       REVEAL
+    ══════════════════════════════════════ */
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity 0.55s ease,transform 0.55s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-delay-1 { transition-delay:0.1s; }
+    .reveal-delay-2 { transition-delay:0.2s; }
+    .reveal-delay-3 { transition-delay:0.3s; }
+    .reveal-delay-4 { transition-delay:0.4s; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:28px; right:28px; background:var(--ink); color:white; padding:13px 18px; border-radius:10px; font-size:0.875rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.2); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; display:flex; align-items:center; gap:10px; max-width:320px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media(max-width:1024px) {
+      .score-factors { grid-template-columns:1fr 1fr; }
+      .footer-top { grid-template-columns:1fr 1fr; }
+    }
+    @media(max-width:768px) {
+      nav.nav-links { display:none; }
+      .menu-toggle { display:block; }
+      .page-hero { padding:110px 20px 60px; }
+      .section-wrap { padding:56px 20px; }
+      .tips-grid { grid-template-columns:1fr; }
+      .compare-grid { grid-template-columns:1fr; }
+      .strategy-grid { grid-template-columns:1fr; }
+      .score-factors { grid-template-columns:1fr 1fr; }
+      .cta-section { padding:52px 28px; }
+      .cta-wrap { padding:0 16px 60px; }
+      .footer-top { grid-template-columns:1fr; gap:28px; }
+      .footer-bottom { flex-direction:column; text-align:center; }
+    }
+    @media(max-width:480px) {
+      .quick-nav { flex-direction:column; align-items:center; }
+      .score-factors { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-icon">✓</span><span id="toast-msg">Done!</span></div>
+
+<!-- ══ NAVBAR ══ -->
+<header id="main-header">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      JobGuard
+    </a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/resume-check" target="_top">Resume Check</a>
+      <a href="/scam-check" target="_top">Scam Check</a>
+      <a href="/jobs" target="_top">Jobs</a>
+      <a href="/tips" target="_top" class="active">Tips</a>
+      <a href="/awareness" target="_top">Awareness</a>
+      <a href="/about" target="_top">About</a>
+      <a href="/contact" target="_top">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <!-- <a href="/login" target="_top" id="nav-login-btn" class="btn btn-ghost hidden">Login</a> -->
+      <a href="/login" target="_top" id="nav-signup-btn" class="btn btn-primary hidden">Get Started</a>
+      <div id="nav-user-profile" class="user-profile hidden">
+        <div class="avatar" id="nav-avatar">U</div>
+        <div class="dropdown-menu">
+          <div class="dropdown-header">
+            <div class="dh-label">Signed in as</div>
+            <div class="dh-email" id="dropdown-email">user@example.com</div>
+          </div>
+          <a href="/profile" target="_top" class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="/dashboard" target="_top" class="dropdown-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+          <a href="/admin" target="_top" id="nav-dashboard-link" class="dropdown-item hidden"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
+          <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+          <a href="#" onclick="logoutUser();return false;" class="dropdown-item danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+        <i class="fa-solid fa-bars" id="menu-icon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="/resume-check" target="_top"><i class="fa-regular fa-file-lines"></i> Resume Check</a>
+  <a href="/scam-check" target="_top"><i class="fa-solid fa-shield-virus"></i> Scam Check</a>
+  <a href="/jobs" target="_top"><i class="fa-solid fa-briefcase"></i> Jobs</a>
+  <a href="/tips" target="_top"><i class="fa-solid fa-lightbulb"></i> Tips</a>
+  <a href="/awareness" target="_top"><i class="fa-solid fa-bell"></i> Awareness</a>
+  <a href="/about" target="_top"><i class="fa-solid fa-circle-info"></i> About</a>
+  <a href="/contact" target="_top"><i class="fa-solid fa-envelope"></i> Contact</a>
+  <div class="mobile-nav-sep"></div>
+  <a href="/login" target="_top" id="mobile-action-btn" class="btn btn-primary" style="justify-content:center;">Login / Sign Up</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow"><span class="dot-green"></span> Expert-curated resume guidance</div>
+  <h1>Write a resume that<br><em>actually gets noticed.</em></h1>
+  <p class="hero-sub">From ATS optimization to power verbs — everything you need to turn your resume into an interview magnet, completely free.</p>
+  <div class="quick-nav">
+    <a href="#ats"      class="qnav-pill"><i class="fa-solid fa-robot"></i> ATS Tips</a>
+    <a href="#compare"  class="qnav-pill"><i class="fa-solid fa-scale-balanced"></i> Do vs Don't</a>
+    <a href="#verbs"    class="qnav-pill"><i class="fa-solid fa-bolt"></i> Power Verbs</a>
+    <a href="#keywords" class="qnav-pill"><i class="fa-solid fa-magnifying-glass"></i> Keywords</a>
+    <a href="#faq"      class="qnav-pill"><i class="fa-solid fa-circle-question"></i> FAQs</a>
+  </div>
+</section>
+
+<!-- ══ SCORE FACTORS BAND ══ -->
+<div class="score-band">
+  <div class="score-band-inner">
+    <div class="score-band-header reveal">
+      <h2>What makes a high-scoring resume?</h2>
+      <p>These four factors determine up to 90% of your resume's effectiveness with both ATS systems and human recruiters.</p>
+    </div>
+    <div class="score-factors">
+      <div class="score-factor reveal reveal-delay-1">
+        <div class="sf-top">
+          <span class="sf-label">Keywords & Relevance</span>
+          <span class="sf-pct" style="color:#4ade80;">35%</span>
+        </div>
+        <div class="sf-bar-track"><div class="sf-bar-fill" data-width="85" style="background:#4ade80;"></div></div>
+        <div class="sf-desc">Matching job description language is the #1 ATS filter. Missing keywords = automatic rejection.</div>
+      </div>
+      <div class="score-factor reveal reveal-delay-2">
+        <div class="sf-top">
+          <span class="sf-label">Quantified Achievements</span>
+          <span class="sf-pct" style="color:#60a5fa;">25%</span>
+        </div>
+        <div class="sf-bar-track"><div class="sf-bar-fill" data-width="65" style="background:#60a5fa;"></div></div>
+        <div class="sf-desc">Numbers make claims credible. "Improved sales" vs "Grew sales by 42% in Q3" — world of difference.</div>
+      </div>
+      <div class="score-factor reveal reveal-delay-3">
+        <div class="sf-top">
+          <span class="sf-label">Format & Readability</span>
+          <span class="sf-pct" style="color:#fb923c;">20%</span>
+        </div>
+        <div class="sf-bar-track"><div class="sf-bar-fill" data-width="55" style="background:#fb923c;"></div></div>
+        <div class="sf-desc">Clean, scannable layouts with clear headings pass ATS parsing and catch recruiter eyes in 6 seconds.</div>
+      </div>
+      <div class="score-factor reveal reveal-delay-4">
+        <div class="sf-top">
+          <span class="sf-label">Completeness & Sections</span>
+          <span class="sf-pct" style="color:#e879f9;">20%</span>
+        </div>
+        <div class="sf-bar-track"><div class="sf-bar-fill" data-width="50" style="background:#e879f9;"></div></div>
+        <div class="sf-desc">All key sections present: Contact, Summary, Experience, Education, Skills. Missing any drops your score.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ATS TIPS (TABBED) ══ -->
+<section id="ats">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Beat the Bots</div>
+      <h2 class="section-title">ATS-Friendly Resume Tips</h2>
+      <p class="section-sub">73% of resumes are rejected by Applicant Tracking Systems before a human ever reads them. Here's how to beat it.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="tips-tabs" id="tips-tabs">
+        <div class="tips-tab active" onclick="switchTipsTab('format',this)">
+          <i class="fa-solid fa-align-left" style="margin-right:5px;"></i>Formatting
+        </div>
+        <div class="tips-tab" onclick="switchTipsTab('content',this)">
+          <i class="fa-solid fa-pen-nib" style="margin-right:5px;"></i>Content
+        </div>
+        <div class="tips-tab" onclick="switchTipsTab('sections',this)">
+          <i class="fa-solid fa-list" style="margin-right:5px;"></i>Sections
+        </div>
+        <div class="tips-tab" onclick="switchTipsTab('files',this)">
+          <i class="fa-solid fa-file" style="margin-right:5px;"></i>File Tips
+        </div>
+      </div>
+
+      <!-- Format Tab -->
+      <div id="tips-format" class="tips-panel active">
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Use standard, readable fonts</h3>
+              <p>Arial, Calibri, or Garamond at 10–12pt. Fancy fonts confuse ATS parsers and get scrambled in output.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Avoid tables & text boxes</h3>
+              <p>ATS systems often skip content inside tables or text boxes entirely. Use plain text sections instead.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>No headers or footers for key info</h3>
+              <p>Contact details in headers/footers are frequently missed by parsers. Keep them in the main body.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Single-column layout preferred</h3>
+              <p>Multi-column designs look great visually but confuse reading order for most ATS software.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Consistent date formatting</h3>
+              <p>Use one format throughout: "Jan 2023 – Mar 2024" or "01/2023 – 03/2024". Never mix formats.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Adequate white space</h3>
+              <p>Don't cram everything. Margins of at least 0.5 inches make the document more parseable and readable.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Tab -->
+      <div id="tips-content" class="tips-panel">
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Mirror the job description language</h3>
+              <p>If the JD says "cross-functional collaboration", use that exact phrase — not "worked with multiple teams".</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Quantify every achievement you can</h3>
+              <p>Add numbers, percentages, rupees, or timelines. "Reduced load time by 40%" beats "improved performance".</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Start bullets with action verbs</h3>
+              <p>Led, Built, Designed, Improved, Reduced, Launched. Never start with "Responsible for" or "Helped with".</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Tailor for every application</h3>
+              <p>One generic resume for all jobs is a losing strategy. Spend 10 minutes customizing keywords per role.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Write a role-specific summary</h3>
+              <p>3 lines max. What you do, how many years, and your #1 relevant achievement. No generic "hardworking team player".</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-blue"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Spell out acronyms once</h3>
+              <p>"Agile (Scrum)" and "Natural Language Processing (NLP)" — ATS may search for either form.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections Tab -->
+      <div id="tips-sections" class="tips-panel">
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Use standard section headings</h3>
+              <p>"Work Experience" not "My Journey". "Skills" not "What I Know". ATS searches for exact heading matches.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Always include a Skills section</h3>
+              <p>List both hard and soft skills relevant to the role. This is one of the first sections ATS scans for matches.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Education section format</h3>
+              <p>Degree → Major → Institution → Year. For freshers, include relevant coursework, GPA (if 7.5+), and projects.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Projects are gold for freshers</h3>
+              <p>A well-described project beats empty work experience. Include tech stack, your role, and outcome metrics.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Certifications deserve their own section</h3>
+              <p>Don't bury certs inside Education. A dedicated "Certifications" section gets more ATS weight.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-amber"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>LinkedIn URL in contact details</h3>
+              <p>Add a customized LinkedIn URL. 87% of recruiters check LinkedIn — make it easy for them to find you.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Files Tab -->
+      <div id="tips-files" class="tips-panel">
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Submit as PDF (usually)</h3>
+              <p>PDFs preserve formatting across all devices. Use .docx only when specifically requested by the employer.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Name your file professionally</h3>
+              <p>"Parth_Santanpara_Resume.pdf" — not "resume_final_v3_UPDATED.pdf". First impressions start at the filename.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Keep file size under 2MB</h3>
+              <p>Large files with embedded images slow ATS processing and may be rejected by upload portals with size limits.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-bullet tb-green"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h3>Test with a plain text copy</h3>
+              <p>Paste your resume into Notepad. If the content reads logically, an ATS will likely parse it correctly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DO vs DON'T ══ -->
+<section id="compare" class="bg-surface">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Side by Side</div>
+      <h2 class="section-title">Common Mistakes vs Best Practices</h2>
+      <p class="section-sub">See exactly what separates a weak resume from one that gets interviews.</p>
+    </div>
+    <div class="compare-grid reveal">
+      <div class="compare-col">
+        <div class="compare-head do"><i class="fa-solid fa-circle-check"></i> DO THIS</div>
+        <div class="compare-body">
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>Tailored summary:</strong> "Backend developer with 2 years building Node.js APIs, reduced system latency by 35%."</p></div>
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>Quantified bullets:</strong> "Automated data pipeline processing 50K records/day, saving 8 hrs of manual work weekly."</p></div>
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>Action verb start:</strong> "Designed, Built, Led, Optimized, Reduced, Increased, Launched…"</p></div>
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>Relevant skills only:</strong> List skills that appear in the job description you're targeting.</p></div>
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>Proofread 3 times:</strong> Use Grammarly, read aloud, and have a friend review before submitting.</p></div>
+          <div class="compare-item"><i class="fa-solid fa-check ci-icon ok"></i><p><strong>One clean page</strong> for freshers. Concise, scannable, every line earns its space.</p></div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-head dont"><i class="fa-solid fa-circle-xmark"></i> AVOID THIS</div>
+        <div class="compare-body">
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Generic objective:</strong> "Seeking a challenging position in a reputed organization to utilize my skills."</p></div>
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Duty listing:</strong> "Responsible for managing the database and helping team members with tasks."</p></div>
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Passive voice:</strong> "Was involved in", "Helped with", "Participated in", "Assisted in"…</p></div>
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Irrelevant skills:</strong> "MS Paint, Windows XP, Typing Speed 40 WPM" for a software engineering role.</p></div>
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Typos & errors:</strong> "Proficent in Java", "Univercity of Mumbai", "2019–Present (till date)".</p></div>
+          <div class="compare-item"><i class="fa-solid fa-xmark ci-icon bad"></i><p><strong>Photos, Date of Birth, Religion, Marital Status</strong> — never include these in a resume.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ POWER VERBS ══ -->
+<section id="verbs">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Start Strong</div>
+      <h2 class="section-title">Power Action Verbs</h2>
+      <p class="section-sub">Click any verb to copy it. Use these to start every bullet point on your resume.</p>
+    </div>
+    <div class="verbs-section reveal">
+      <div class="verb-category">
+        <div class="verb-cat-label"><i class="fa-solid fa-chart-line" style="color:var(--green);"></i> Leadership & Management</div>
+        <div class="verb-chips">
+          <span class="verb-chip" onclick="copyVerb(this)">Led</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Managed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Directed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Coordinated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Supervised</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Mentored</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Delegated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Spearheaded</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Championed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Oversaw</span>
+        </div>
+      </div>
+      <div class="verb-category">
+        <div class="verb-cat-label"><i class="fa-solid fa-code" style="color:var(--blue);"></i> Technical & Engineering</div>
+        <div class="verb-chips">
+          <span class="verb-chip" onclick="copyVerb(this)">Built</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Developed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Engineered</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Architected</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Implemented</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Optimized</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Automated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Deployed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Debugged</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Integrated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Migrated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Refactored</span>
+        </div>
+      </div>
+      <div class="verb-category">
+        <div class="verb-cat-label"><i class="fa-solid fa-lightbulb" style="color:var(--amber);"></i> Analysis & Research</div>
+        <div class="verb-chips">
+          <span class="verb-chip" onclick="copyVerb(this)">Analyzed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Researched</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Evaluated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Identified</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Assessed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Investigated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Mapped</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Tracked</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Forecasted</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Benchmarked</span>
+        </div>
+      </div>
+      <div class="verb-category">
+        <div class="verb-cat-label"><i class="fa-solid fa-rocket" style="color:var(--accent);"></i> Achievement & Growth</div>
+        <div class="verb-chips">
+          <span class="verb-chip" onclick="copyVerb(this)">Achieved</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Launched</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Increased</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Reduced</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Accelerated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Delivered</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Generated</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Improved</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Transformed</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Exceeded</span>
+          <span class="verb-chip" onclick="copyVerb(this)">Scaled</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ KEYWORD STRATEGY ══ -->
+<section id="keywords" class="bg-surface">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Get Discovered</div>
+      <h2 class="section-title">Keyword Optimization Strategy</h2>
+      <p class="section-sub">A systematic approach to making sure the right words appear in the right places on your resume.</p>
+    </div>
+    <div class="strategy-grid">
+      <div class="strategy-card sc-1 reveal reveal-delay-1">
+        <div class="strategy-num">01</div>
+        <h3>Analyze the Job Description</h3>
+        <p>Read through the job posting 3 times. Circle recurring words, required tools, and qualification phrases. These are your target keywords — paste them into a list before editing your resume.</p>
+      </div>
+      <div class="strategy-card sc-2 reveal reveal-delay-2">
+        <div class="strategy-num">02</div>
+        <h3>Mirror the Exact Language</h3>
+        <p>If the JD says "REST API development", use exactly that — not "API building" or "backend services". ATS systems do exact and near-exact string matching, not semantic understanding.</p>
+      </div>
+      <div class="strategy-card sc-3 reveal reveal-delay-3">
+        <div class="strategy-num">03</div>
+        <h3>Use Industry Terminology</h3>
+        <p>Include standard domain terms, certifications, and abbreviations. Spell out acronyms at least once: "Agile (Scrum methodology)" covers both search forms and demonstrates fluency.</p>
+      </div>
+      <div class="strategy-card sc-4 reveal reveal-delay-4">
+        <div class="strategy-num">04</div>
+        <h3>Prioritize Hard Skills</h3>
+        <p>Technical skills, tools, frameworks, languages, and certifications should appear in both your Skills section AND naturally within your bullet points. Repetition increases keyword density.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section id="faq">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Quick Answers</div>
+      <h2 class="section-title">Resume Writing FAQs</h2>
+      <p class="section-sub">The most common resume questions — answered clearly and directly.</p>
+    </div>
+    <div class="accordion reveal">
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">How long should my resume be?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">For students and freshers (<3 years experience): <strong>1 page, no exceptions</strong>. For mid-level (3–7 years): 1–2 pages. For senior roles (7+ years): 2 pages max. Academic CVs are the only exception where length can extend further. Every line must earn its space.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">Should I include a photo on my resume?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner"><strong>No</strong> — for India, US, UK, and most countries. Photos introduce unconscious bias and can cause ATS parsing failures. The only exceptions are acting/modelling roles or countries where it's legally required (e.g., some European nations). A professional LinkedIn photo is more appropriate.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">What is the best resume format?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner"><strong>Reverse-chronological</strong> is the gold standard — most recent experience first. It's the most ATS-compatible and recruiter-preferred format. Use a <strong>functional resume</strong> only if you're changing careers entirely. <strong>Hybrid/combination</strong> works for senior professionals wanting to highlight both skills and timeline.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">How do I quantify achievements with no work experience?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">Use numbers from your <strong>projects, coursework, and activities</strong>: "Built a web app used by 200+ classmates", "Scored 9.1 CGPA across 6 semesters", "Led a team of 4 for college fest with ₹50K budget", "Completed 3 AWS certifications in 2 months". Volume, speed, scale, and impact all count.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">Should I include soft skills on my resume?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner"><strong>Show, don't list</strong> soft skills. Instead of "Team player" in your Skills section, write: "Collaborated with a 6-person cross-functional team to deliver the feature 2 weeks ahead of deadline." The achievement proves the skill — and it's far more convincing to both ATS and recruiters.</div>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAccordion(this)">
+          <span class="acc-title">What's the difference between a Resume and a CV?</span>
+          <i class="fa-solid fa-plus acc-icon"></i>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">A <strong>Resume</strong> is a 1–2 page tailored document for a specific job application. A <strong>CV (Curriculum Vitae)</strong> is a comprehensive record of all your academic and professional history — typically used for academic, research, or international applications. In India, the terms are often used interchangeably, but a resume is what most private companies want.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <div class="cta-section reveal">
+      <div class="cta-glow"></div>
+      <h2>Put these tips to the test.</h2>
+      <p>Upload your resume to JobGuard's free analyzer and get a real score with specific, actionable feedback in seconds.</p>
+      <div class="cta-btns">
+        <a href="/resume-check" target="_top" class="btn btn-xl btn-cta-white">
+          <i class="fa-solid fa-file-arrow-up"></i> Analyze My Resume — Free
+        </a>
+        <a href="/awareness" target="_top" class="btn btn-xl btn-cta-outline">
+          <i class="fa-solid fa-shield-halved"></i> Scam Awareness Guide
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo"><div class="logo-shield"><i class="fa-solid fa-shield-halved"></i></div>JobGuard</div>
+        <p>Your trusted companion for resume checks, scam detection, and genuine job opportunities — built for Indian students & graduates.</p>
+        <div class="footer-social">
+          <div class="social-btn" onclick="showToast('LinkedIn coming soon!')"><i class="fa-brands fa-linkedin-in"></i></div>
+          <div class="social-btn" onclick="showToast('Twitter/X coming soon!')"><i class="fa-brands fa-x-twitter"></i></div>
+          <div class="social-btn" onclick="showToast('Instagram coming soon!')"><i class="fa-brands fa-instagram"></i></div>
+          <div class="social-btn" onclick="showToast('GitHub coming soon!')"><i class="fa-brands fa-github"></i></div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Tools</h5>
+        <ul>
+          <li><a href="/resume-check" target="_top">Resume Check</a></li>
+          <li><a href="/scam-check" target="_top">Scam Check</a></li>
+          <li><a href="/jobs" target="_top">Job Board</a></li>
+          <li><a href="/tips" target="_top">Resume Tips</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="/about" target="_top">About Us</a></li>
+          <li><a href="/contact" target="_top">Contact</a></li>
+          <li><a href="/awareness" target="_top">Scam Awareness</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#" onclick="showToast('Coming soon!');return false;">Privacy Policy</a></li>
+          <li><a href="#" onclick="showToast('Coming soon!');return false;">Terms of Service</a></li>
+          <li><a href="/contact" target="_top">Report an Issue</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 JobGuard. All rights reserved. &nbsp;·&nbsp; A College Project.</p>
+      <div class="footer-badges">
+        <span class="f-badge">🔒 Secure</span>
+        <span class="f-badge">✅ Free to Use</span>
+        <span class="f-badge">🇮🇳 Made in India</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/static-pages/shared-home-header.js"></script>
+<script>
+  /* ══════════════════════════════════════
+     INIT
+  ══════════════════════════════════════ */
+  document.addEventListener("DOMContentLoaded", function () {
+    initNavAuth();
+    initScrollReveal();
+    initScrollHeader();
+    initMobileMenu();
+    initScoreBars();
+    initSmoothScrollPills();
+
+    const profileTrigger = document.getElementById("nav-user-profile");
+    if (profileTrigger) {
+      profileTrigger.addEventListener("click", function (e) {
+        this.classList.toggle("is-active"); e.stopPropagation();
+      });
+      document.addEventListener("click", () => profileTrigger.classList.remove("is-active"));
+    }
+  });
+
+  /* ══════════════════════════════════════
+     NAV AUTH
+  ══════════════════════════════════════ */
+  function initNavAuth() {
+    const loginBtn      = document.getElementById("nav-login-btn");
+    const signupBtn     = document.getElementById("nav-signup-btn");
+    const userProfile   = document.getElementById("nav-user-profile");
+    const avatar        = document.getElementById("nav-avatar");
+    const dropdownEmail = document.getElementById("dropdown-email");
+    const dashboardLink = document.getElementById("nav-dashboard-link");
+    const mobileBtn     = document.getElementById("mobile-action-btn");
+
+    const sessionEmail = localStorage.getItem("jobguard_session");
+    const sessionName  = localStorage.getItem("jobguard_name") || sessionEmail;
+
+    if (sessionEmail) {
+      loginBtn?.classList.add("hidden");
+      signupBtn?.classList.add("hidden");
+      userProfile?.classList.remove("hidden");
+      if (dropdownEmail) dropdownEmail.textContent = sessionEmail;
+      if (avatar && sessionName) avatar.textContent = sessionName.charAt(0).toUpperCase();
+      if (sessionEmail === "admin" || sessionEmail === "admin@jobguard.com") {
+        dashboardLink?.classList.remove("hidden");
+        if (dropdownEmail) dropdownEmail.textContent = "Admin User";
+        if (avatar) avatar.textContent = "A";
+      }
+      if (mobileBtn) { mobileBtn.textContent = "My Profile"; mobileBtn.href = "Profile.html"; }
+    } else {
+      loginBtn?.classList.remove("hidden");
+      signupBtn?.classList.remove("hidden");
+      userProfile?.classList.add("hidden");
+    }
+  }
+
+  /* ══════════════════════════════════════
+     LOGOUT
+  ══════════════════════════════════════ */
+  function logoutUser() {
+    localStorage.removeItem("jobguard_session");
+    localStorage.removeItem("jobguard_name");
+    localStorage.removeItem("jobguard_login_time");
+    showToast("Logged out successfully", "✓");
+    setTimeout(() => window.location.href = "Home.html", 1100);
+  }
+
+  /* ══════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════ */
+  function showToast(msg, icon = "✓", duration = 3000) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent  = msg;
+    document.getElementById("toast-icon").textContent = icon;
+    toast.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+  }
+
+  /* ══════════════════════════════════════
+     SCROLL HEADER
+  ══════════════════════════════════════ */
+  function initScrollHeader() {
+    const header = document.getElementById("main-header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 20);
+    }, { passive:true });
+  }
+
+  /* ══════════════════════════════════════
+     MOBILE MENU
+  ══════════════════════════════════════ */
+  function initMobileMenu() {
+    const toggle    = document.getElementById("menu-toggle");
+    const icon      = document.getElementById("menu-icon");
+    const mobileNav = document.getElementById("mobile-nav");
+    toggle.addEventListener("click", () => {
+      const open = mobileNav.classList.toggle("open");
+      icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+    mobileNav.querySelectorAll("a").forEach(l => l.addEventListener("click", () => {
+      mobileNav.classList.remove("open"); icon.className = "fa-solid fa-bars"; document.body.style.overflow = "";
+    }));
+    document.addEventListener("click", e => {
+      if (!mobileNav.contains(e.target) && !toggle.contains(e.target) && mobileNav.classList.contains("open")) {
+        mobileNav.classList.remove("open"); icon.className = "fa-solid fa-bars"; document.body.style.overflow = "";
+      }
+    });
+  }
+
+  /* ══════════════════════════════════════
+     SCROLL REVEAL
+  ══════════════════════════════════════ */
+  function initScrollReveal() {
+    const els = document.querySelectorAll(".reveal");
+    if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add("visible")); return; }
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
+    }, { threshold:0.1 });
+    els.forEach(el => obs.observe(el));
+  }
+
+  /* ══════════════════════════════════════
+     ANIMATED SCORE BARS
+  ══════════════════════════════════════ */
+  function initScoreBars() {
+    const fills = document.querySelectorAll(".sf-bar-fill");
+    if (!('IntersectionObserver' in window)) {
+      fills.forEach(f => { f.style.width = f.dataset.width + '%'; }); return;
+    }
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.width = e.target.dataset.width + '%';
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold:0.3 });
+    fills.forEach(f => obs.observe(f));
+  }
+
+  /* ══════════════════════════════════════
+     TIPS TABS
+  ══════════════════════════════════════ */
+  function switchTipsTab(name, clickedTab) {
+    document.querySelectorAll('.tips-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tips-panel').forEach(p => p.classList.remove('active'));
+    clickedTab.classList.add('active');
+    document.getElementById('tips-' + name).classList.add('active');
+  }
+
+  /* ══════════════════════════════════════
+     COPY VERB (click chip)
+  ══════════════════════════════════════ */
+  function copyVerb(chip) {
+    const verb = chip.textContent.trim();
+    navigator.clipboard.writeText(verb).then(() => {
+      chip.classList.add('copied');
+      const orig = chip.textContent;
+      chip.textContent = '✓ Copied!';
+      setTimeout(() => {
+        chip.classList.remove('copied');
+        chip.textContent = orig;
+      }, 1400);
+    }).catch(() => {
+      showToast('"' + verb + '" — copy it manually', '📋');
+    });
+  }
+
+  /* ══════════════════════════════════════
+     ACCORDION
+  ══════════════════════════════════════ */
+  function toggleAccordion(header) {
+    const item   = header.parentElement;
+    const body   = item.querySelector('.acc-body');
+    const isOpen = item.classList.contains('open');
+
+    document.querySelectorAll('.acc-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.acc-body').style.maxHeight = '0';
+    });
+
+    if (!isOpen) {
+      item.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+
+  /* ══════════════════════════════════════
+     SMOOTH SCROLL PILLS
+  ══════════════════════════════════════ */
+  function initSmoothScrollPills() {
+    document.querySelectorAll('.qnav-pill[href^="#"]').forEach(pill => {
+      pill.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(pill.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+      });
+    });
+  }
+</script>
+</body>
+</html>
